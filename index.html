@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bukway</title>
+<meta name="claude:search" content="Bukway is a light, phone-app style website where school students buy, sell and get free second-hand school books near them. Visitors pick a location, choose their school from nearby government and private schools, and get a home page built around that school: books from their seniors, seniors who give free books and notes, quick view on every book, full book pages with a condition report, and checkout with pickup or delivery. Login is asked only when buying, selling or contacting someone. Light yellow and black, like a used-book marketplace app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 7h6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/><path d="M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 10h5l3 3v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-gps" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></symbol>
+  <symbol id="i-school" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+</svg>
+
+<div class="ob" id="ob" role="dialog" aria-modal="true" aria-label="Set up Bukway"><div class="in">
+  <div class="brand"><b><svg class="i"><use href="#i-book"/></svg></b>Bukway</div>
+  <div class="dots"><i id="d1"></i><i id="d2"></i></div>
+  <div id="ob1">
+    <h1>Find school books near you</h1>
+    <p>Set your location to see schools and books around you. No login needed to look around.</p>
+    <div class="panel">
+      <button class="btn wide" id="gps"><svg class="i"><use href="#i-gps"/></svg>Use my current location</button>
+      <div class="msg" id="gpsMsg"></div>
+      <div class="or">or enter your pincode</div>
+      <div class="inline"><input type="text" id="pin" inputmode="numeric" maxlength="6" placeholder="226010" aria-label="Pincode"><button class="btn alt" id="pinGo">Go</button></div>
+      <div class="or">or pick your area</div>
+      <div class="pills" id="obAreas"></div>
+      <button class="btn wide" id="locNext" disabled>Find schools near me</button>
+      <button class="skip" id="locSkip" style="justify-self:center">Skip for now, just browse</button>
+    </div>
+  </div>
+  <div id="ob2" class="hide">
+    <h1>Pick your school</h1>
+    <p id="schIntro">Government and private schools near you.</p>
+    <div class="panel">
+      <input type="search" id="schQ" placeholder="Search school name" aria-label="Search school">
+      <div class="pills" id="schType"><button data-t="" aria-pressed="true">All</button><button data-t="Govt" aria-pressed="false">Government</button><button data-t="Private" aria-pressed="false">Private</button></div>
+      <div class="schools" id="schList"></div>
+      <div><label class="f" for="obClass" style="color:#77705c">Your class this year</label><select id="obClass"></select></div>
+      <button class="btn wide" id="schNext" disabled>Show my school's books</button>
+      <div style="display:flex;justify-content:space-between;gap:8px"><button class="skip" id="obBack">Change location</button><button class="skip" id="schSkip">Skip for now</button></div>
+    </div>
+  </div>
+</div></div>
+
+<header><div class="wrap">
+  <a class="logo" href="#home"><b><svg class="i"><use href="#i-book"/></svg></b>Bukway</a>
+  <nav class="top-nav" id="topNav">
+    <a href="#home"><svg class="i"><use href="#i-home"/></svg>Home</a>
+    <a href="#buy"><svg class="i"><use href="#i-bag"/></svg>Buy</a>
+    <a href="#sell"><svg class="i"><use href="#i-plus"/></svg>Sell</a>
+    <a href="#helpers"><svg class="i"><use href="#i-heart"/></svg>Seniors</a>
+    <a href="#orders"><svg class="i"><use href="#i-truck"/></svg>Orders</a>
+    <a href="#profile"><svg class="i"><use href="#i-user"/></svg>Me</a>
+  </nav>
+  <button class="loc" id="locBtn" aria-label="Change location or school"><svg class="i"><use href="#i-pin"/></svg><div><span id="locName"></span><small id="locSch"></small></div></button>
+  <button class="tbtn" id="themeBtn" aria-label="Switch dark or light mode"><svg class="i"><use href="#i-moon"/></svg></button>
+</div></header>
+<nav class="tabbar" id="tabbar" aria-label="Main">
+  <a href="#home"><svg class="i"><use href="#i-home"/></svg>Home</a>
+  <a href="#buy"><svg class="i"><use href="#i-bag"/></svg>Buy</a>
+  <a href="#sell" class="mid"><svg class="i"><use href="#i-plus"/></svg>Sell</a>
+  <a href="#helpers"><svg class="i"><use href="#i-heart"/></svg>Seniors</a>
+  <a href="#profile"><svg class="i"><use href="#i-user"/></svg>Me</a>
+</nav>
+
+<main class="wrap">
+<section class="screen" id="s-home">
+  <div class="hero">
+    <div>
+      <h1 id="heroT">School books from seniors near you</h1>
+      <p id="heroP">Buy at half price, sell to juniors, or get books and notes free from seniors.</p>
+      <div class="stats" id="heroStats"></div>
+      <a class="splink hide" id="schLink" href="#home">Visit your school page</a>
+      <div class="searchbox" data-box="home"><label><svg class="i"><use href="#i-search"/></svg><input type="search" placeholder="Search class, board or book name" aria-label="Search books" autocomplete="off"></label><div class="drop"></div></div>
+    </div>
+    <div class="stack" id="heroStack"></div>
+  </div>
+  <div class="events hide" id="events"></div>
+  <div class="pass" id="passOn"></div>
+  <div class="pick hide" id="pickSchool"><svg class="i"><use href="#i-school"/></svg><div><b>Pick your school</b><div class="note">See books from your seniors and who's helping for free.</div></div><button class="btn y" id="pickBtn">Choose</button></div>
+  <div class="tiles">
+    <a class="tile" href="#buy" data-go="all"><span><svg class="i"><use href="#i-bag"/></svg></span>Buy books</a>
+    <a class="tile" href="#sell" style="animation-delay:40ms"><span><svg class="i"><use href="#i-plus"/></svg></span>Sell books</a>
+    <a class="tile" href="#helpers" style="animation-delay:80ms"><span><svg class="i"><use href="#i-heart"/></svg></span>Free help</a>
+    <a class="tile" href="#buy" data-go="set" style="animation-delay:120ms"><span><svg class="i"><use href="#i-layers"/></svg></span>Full sets</a>
+    <a class="tile" href="#buy" data-go="notes" style="animation-delay:160ms"><span><svg class="i"><use href="#i-pen"/></svg></span>Notes</a>
+    <a class="tile" href="#buy" data-go="school" style="animation-delay:200ms"><span><svg class="i"><use href="#i-school"/></svg></span>My school</a>
+  </div>
+  <div id="mySchoolRows">
+    <div class="row-h"><h2 id="fromSch">From your school</h2><a href="#buy" data-go="school">See all</a></div>
+    <div class="hs" id="hsSchool"></div>
+    <div class="row-h"><h2>Seniors helping for free</h2><a href="#helpers">See all</a></div>
+    <div class="hs" id="hsHelp"></div>
+  </div>
+  <div class="row-h"><h2>School book challenge</h2></div>
+  <div class="lb" id="leader"></div>
+  <div class="row-h"><h2>Book heroes who gave for free</h2><a href="#helpers">See all</a></div>
+  <p class="note" style="margin:-6px 0 10px">Send them love for helping juniors study.</p>
+  <div class="hs" id="hsHeroes"></div>
+  <div class="row-h"><h2 id="forClass">For your class</h2><a href="#buy" data-go="myclass">See all</a></div>
+  <div class="hs" id="hsClass"></div>
+  <div class="row-h"><h2>Pick your board</h2></div>
+  <div class="boards" id="homeBoards"></div>
+  <div class="row-h"><h2>Nearest to you</h2><a href="#buy" data-go="all">See all</a></div>
+  <div class="hs" id="hsNear"></div>
+  <div class="row-h"><h2>Topper notes</h2><a href="#buy" data-go="notes">See all</a></div>
+  <div class="hs" id="hsNotes"></div>
+  <p class="note">Sample schools, books and seniors in Lucknow, to show how Bukway works.</p>
+</section>
+
+<section class="screen" id="s-buy">
+  <div class="searchbox" data-box="buy"><label><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="Search class, board or book name" aria-label="Search books" autocomplete="off"></label><div class="drop"></div></div>
+  <div class="filters">
+    <div><label class="f" for="fClass">Class</label><select id="fClass"></select></div>
+    <div><label class="f" for="fBoard">Board</label><select id="fBoard"></select></div>
+    <div><label class="f" for="fSchool">School</label><select id="fSchool"></select></div>
+    <div><label class="f" for="fDist">Distance</label><select id="fDist"><option value="2">Within 2 km</option><option value="5">Within 5 km</option><option value="10" selected>Within 10 km</option><option value="30">Whole city</option><option value="9999">Anywhere</option></select></div>
+    <div><label class="f" for="fCond">Condition</label><select id="fCond"></select></div>
+  </div>
+  <div class="toggles">
+    <button class="chip" id="tSchool" aria-pressed="false">My school only</button>
+    <button class="chip" id="tSet" aria-pressed="false">Full sets</button>
+    <button class="chip" id="tNotes" aria-pressed="false">Notes</button>
+    <button class="chip" id="tFree" aria-pressed="false">Free</button>
+    <button class="chip" id="tReset">Clear all</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="grid" id="buyGrid"></div>
+</section>
+
+<section class="screen" id="s-helpers">
+  <h2>Seniors helping for free</h2>
+  <p id="helpIntro">Seniors who give away old books and notes, or help juniors with subjects. Send a request to talk.</p>
+  <div class="toggles"><button class="chip" id="hSchool" aria-pressed="true">My school first</button></div>
+  <div class="safe"><svg class="i"><use href="#i-shield"/></svg><span>Phone numbers stay private. When a senior accepts, you talk through a Bukway masked number. For students under 18, the parent's number is used and the parent gets a message.</span></div>
+  <div class="mgrid" id="helpGrid"></div>
+</section>
+
+<section class="screen" id="s-book"></section>
+<section class="screen" id="s-school"></section>
+
+<section class="screen" id="s-checkout"></section>
+
+<section class="screen" id="s-sell">
+  <div class="two">
+    <div>
+      <h2>Sell to juniors near you</h2>
+      <p id="sellIntro">List in under a minute. Students of your school see it first.</p>
+      <div class="prev" id="sellPrev"></div>
+      <p class="note" style="margin-top:10px">Try ISBN 9788174506368 or 9789386320919.</p>
+    </div>
+    <form class="form" id="sellForm">
+      <div class="full"><label class="f" for="sIsbn">ISBN (number under the barcode)</label><div class="isbn"><input type="text" id="sIsbn" inputmode="numeric" placeholder="978..."><button type="button" class="btn alt" id="find">Find book</button></div></div>
+      <div class="full"><label class="f" for="sTitle">Book name</label><input type="text" id="sTitle" required placeholder="Mathematics"></div>
+      <div><label class="f" for="sPub">Author or publisher</label><input type="text" id="sPub" placeholder="RD Sharma"></div>
+      <div><label class="f" for="sSub">Subject</label><input type="text" id="sSub" placeholder="Maths"></div>
+      <div><label class="f" for="sBoard">Board</label><select id="sBoard"></select></div>
+      <div><label class="f" for="sClass">Class</label><select id="sClass"></select></div>
+      <div><label class="f" for="sCond">Overall condition</label><select id="sCond"></select></div>
+      <div><label class="f" for="sMrp">Printed price (MRP) ₹</label><input type="number" id="sMrp" min="1" placeholder="450" required></div>
+      <div class="full"><label class="f" for="sWrite">Any writing inside?</label><select id="sWrite"><option>None</option><option>Some pencil marks</option><option>Pen notes on some pages</option><option>Highlighted throughout</option></select></div>
+      <div class="full"><label class="f" for="sPhoto">Photos (cover, back, inside pages)</label><input type="file" id="sPhoto" accept="image/*" multiple></div>
+      <div class="full sugp" id="sug"></div>
+      <label class="switch full"><input type="checkbox" id="sFree"> Give it away free to a junior</label>
+      <button class="btn full">List my book</button>
+      <div class="ok full" id="ok"></div>
+    </form>
+  </div>
+</section>
+
+<section class="screen" id="s-orders"><h2>Your orders and requests</h2><div id="orderList"></div></section>
+<section class="screen" id="s-profile"><div id="profBox"></div></section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="sheet" id="sheet"></div></div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="snudge" class="pop" role="dialog" aria-label="Pick your school"><div class="av"><svg class="i"><use href="#i-school"/></svg></div><div><b>Find your books faster</b><div class="meta">Pick your school and class to see books from your own seniors first, and who is giving books free.</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="snGo">Pick my school</button><button class="skip2" id="snLater">Not now</button></div></div></div>
+<div id="pnudge" role="dialog" aria-label="Pass on your books"><div class="av" style="background:light-dark(#ffe6ee,#3a1622);color:#e0245e"><svg class="i"><use href="#i-heart"/></svg></div><div><div id="pnText"></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-pass="sell">Pass them on</button><button class="skip2" id="pnLater">Later</button></div></div></div>
+<div id="nudge" role="dialog" aria-label="Log in"><div class="av"><svg class="i"><use href="#i-user"/></svg></div><div><b>Log in for a better experience</b><div class="meta">Save your class, get alerts when books from your school arrive.</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="nLogin">Log in</button><button class="skip2" id="nSkip">Skip for now</button></div></div></div>
+<script src="js/app.js"></script>
+</body>
+</html>
