@@ -96,18 +96,21 @@ function drawBuy(){
 function drawHeader(){applyTheme();const u=me();$("locName").textContent=areas[u.a].n+(u.a===8?"":", Lucknow");$("locSch").textContent=hasSch()?schools[u.sc].n:"Pick your school"}
 function drawHome(){
   const u=me(),s=hasSch()?schools[u.sc]:null,schBooks=s?books.filter(b=>b.sc===u.sc):[],schHelp=s?helpers.filter(h=>h.sc===u.sc):[];
-  $("heroT").textContent=s?`Books from seniors at ${s.n}`:"School books from seniors near you";
-  $("heroP").textContent=s?`Class ${u.c} books, notes and free help from your own school, plus everything nearby in ${areas[u.a].n}.`:"Buy at half price, sell to juniors, or get books and notes free from seniors.";
-  $("heroStats").innerHTML=s?`<a href="#buy" data-go="school"><b>${schBooks.filter(b=>!b.free).length}</b>books from your school</a><a href="#buy" data-go="free"><b>${books.filter(b=>b.free&&km(b)<=10).length}</b>free books nearby</a><a href="#helpers"><b>${schHelp.length}</b>seniors helping</a>`:`<a href="#buy" data-go="all"><b>${books.filter(b=>km(b)<=10).length}</b>books within 10 km</a><a href="#helpers"><b>${helpers.length}</b>seniors helping free</a>`;
+  $("heroT").textContent=s?"Your seniors' books, at half the price":"School books from seniors near you";
+  $("heroP").textContent=s?`Buy, sell or get free books from ${s.n} and around ${areas[u.a].n}.`:"Buy at half price, sell to juniors, or get books free.";
+  $("heroPillT").textContent=s?`${s.n} · Class ${u.c}`:`${areas[u.a].n} · Pick your school`;
+  $("heroChips").innerHTML=`<a href="#buy" data-go="myclass"><svg class="i"><use href="#i-book"/></svg>Class ${esc(u.c)} books</a><a href="#buy" data-go="free"><svg class="i"><use href="#i-gift"/></svg>Free books</a><a href="#buy" data-go="notes"><svg class="i"><use href="#i-pen"/></svg>Notes</a><a href="#buy" data-go="set"><svg class="i"><use href="#i-layers"/></svg>Full sets</a>`;
+  bindGo($("heroChips"));
+  $("heroStats").innerHTML=s?`<a href="#buy" data-go="school"><b>${schBooks.filter(b=>!b.free).length}</b> from your school</a><span>·</span><a href="#buy" data-go="free"><b>${books.filter(b=>b.free&&km(b)<=10).length}</b> free nearby</a><span>·</span><a href="#helpers"><b>${schHelp.length}</b> seniors helping</a>`:`<a href="#buy" data-go="all"><b>${books.filter(b=>km(b)<=10).length}</b> books within 10 km</a><span>·</span><a href="#helpers"><b>${helpers.length}</b> seniors giving free</a>`;
   bindGo($("heroStats"));
   const pickBooks=(schBooks.length?schBooks:books).slice().sort(near).slice(0,3);
-  $("heroStack").innerHTML=s?schoolArt(s):pickBooks.map(cover).join("");$("events").innerHTML=s?eventsHtml(u.sc):"";$("events").classList.toggle("hide",!s);$("hsHeroes").innerHTML=heroesHtml();drawHomeQF();$("passOn").innerHTML=passOnHtml();$("leader").innerHTML=leaderHtml();
-  $("pickSchool").classList.toggle("hide",!!s);$("schLink").classList.toggle("hide",!s);if(s)$("schLink").href="#school-"+u.sc;$("mySchoolRows").classList.toggle("hide",!s);
+  $("heroStack").innerHTML=pickBooks.map(cover).join("");$("events").innerHTML=s?eventsHtml(u.sc):"";$("events").classList.toggle("hide",!s);$("hsHeroes").innerHTML=heroesHtml();drawHomeQF();$("passOn").innerHTML=passOnHtml();$("leader").innerHTML=leaderHtml();
+  $("pickSchool").classList.toggle("hide",!!s);$("schLink").classList.toggle("hide",!s);if(s)$("schLink").href="#school-"+u.sc;$("mySchoolRows").classList.toggle("hide",!s);$("mySchoolRows2").classList.toggle("hide",!s);
   if(s){$("fromSch").textContent=`From ${s.n}`;$("hsSchool").innerHTML=schBooks.sort(near).map(card).join("")||`<div class="empty">No books from your school yet. Be the first to <a href="#sell">sell one</a>.</div>`;
     $("hsHelp").innerHTML=helpers.slice().sort((a,b)=>(b.sc===u.sc)-(a.sc===u.sc)||distA(u.a,schools[a.sc].a,a.id)-distA(u.a,schools[b.sc].a,b.id)).slice(0,6).map(hcard).join("")}
   $("forClass").textContent=`For Class ${u.c}`;
   $("hsClass").innerHTML=books.filter(b=>b.c===u.c&&!b.notes).sort(near).slice(0,10).map(card).join("")||`<div class="empty">No Class ${esc(u.c)} books nearby yet.</div>`;
-  $("hsNear").innerHTML=books.slice().sort((a,b)=>km(a)-km(b)).slice(0,10).map(card).join("");
+  $("nearT").textContent=s?"Near you, from other schools":"Nearest to you";$("nearN").textContent=s?`Books from students around ${areas[u.a].n}, closest first.`:"Closest books first. Pick up yourself or get them delivered.";$("hsNear").innerHTML=books.filter(b=>!s||b.sc!==u.sc).sort((a,b)=>km(a)-km(b)).slice(0,10).map(card).join("")||`<div class="empty">No other books nearby yet.</div>`;
   $("hsNotes").innerHTML=books.filter(b=>b.notes).sort(near).map(card).join("");
 }
 function drawHelpers(){const u=me(),first=$("hSchool").getAttribute("aria-pressed")==="true";
@@ -195,11 +198,12 @@ function smartMatch(b,ws){const h=(b.pub+" "+b.t+" "+b.s+" "+b.b+" "+b.c+(b.set?
 const addRecent=v=>{v=v.trim();if(!v)return;const r=load("bw-recent",[]).filter(x=>x!==v);r.unshift(v);save("bw-recent",r.slice(0,5))};
 const needs=[["all","All books","i-bag"],["set","Full sets","i-layers"],["notes","Notes","i-pen"],["free","Free books","i-gift"]];
 const qfCount=(qf,k)=>books.filter(b=>b.c===qf.c&&(!qf.b||b.b===qf.b)&&(k==="all"||(k==="set"&&b.set)||(k==="notes"&&b.notes)||(k==="free"&&b.free))).length;
+const initQF=()=>{const o={auto:1};if(prefs?.cSet)o.c=me().c;if(hasSch())o.b=schools[me().sc].b;return o.c!==undefined?o:{}};
 const qfBody=qf=>{const st=qf.c===undefined?1:qf.b===undefined?2:3;let h="";
     h+=`<div class="qf"><div class="qf-h"><b>Quick finder</b><span>Step ${st} of 3</span></div><div class="qf-bar"><i style="width:${Math.round(st*33.4)}%"></i></div>`;
     if(st===1)h+=`<h3>Which class are you looking for?</h3><div class="chips"><button class="chip mine" data-qc="${me().c}">My class (${me().c})</button>${classes.filter(c=>c!==me().c).map(c=>`<button class="chip" data-qc="${c}">Class ${c}</button>`).join("")}</div>`;
     else if(st===2)h+=`<h3>Class ${esc(qf.c)} · Which board?</h3><div class="chips">${hasSch()?`<button class="chip mine" data-qb="${esc(schools[me().sc].b)}">My school's board (${esc(schools[me().sc].b)})</button>`:""}${boards.map(b=>`<button class="chip" data-qb="${esc(b)}">${esc(b)}</button>`).join("")}<button class="chip" data-qb="">Any board</button></div><button class="qback" data-qback>Back</button>`;
-    else h+=`<h3>Class ${esc(qf.c)}${qf.b?" · "+esc(qf.b):""} · What do you need?</h3><div class="qneed">${needs.map(([k,t,ic])=>`<button data-qn="${k}"><svg class="i"><use href="#${ic}"/></svg><b>${t}</b><small>${qfCount(qf,k)} found</small></button>`).join("")}</div><button class="qback" data-qback>Back</button>`;
+    else h+=`${qf.auto?`<p class="qauto"><svg class="i"><use href="#i-check"/></svg><span>Showing <b>Class ${esc(qf.c)}${qf.b?" · "+esc(qf.b):""}</b> from your profile</span><button class="qchg" data-qchange>Change</button></p>`:""}<h3>${qf.auto?"":`Class ${esc(qf.c)}${qf.b?" · "+esc(qf.b):""} · `}What do you need?</h3><div class="qneed">${needs.map(([k,t,ic])=>`<button data-qn="${k}"><svg class="i"><use href="#${ic}"/></svg><b>${t}</b><small>${qfCount(qf,k)} found</small></button>`).join("")}</div>${qf.auto?"":`<button class="qback" data-qback>Back</button>`}`;
     h+=`</div>`;
     return h};
 const applyQF=(c,bd,k)=>{clearF();$("fClass").value=c;setDefaultClass(c);$("fBoard").value=bd||"";if(k==="set")setTog("tSet","set",true);if(k==="notes")setTog("tNotes","notes",true);if(k==="free")setTog("tFree","free",true);$("fDist").value="9999";goBuy()};
@@ -211,7 +215,7 @@ document.querySelectorAll(".searchbox").forEach(box=>{
     if(recent.length)h+=`<h3>Recent searches</h3><div class="chips">${recent.map(r=>`<button class="chip" data-p="${esc(r)}">${esc(r)}</button>`).join("")}</div>`;
     h+=`<h3>Popular</h3><div class="chips">${popular.map(p=>`<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>`;return h};
   const fill=()=>{const raw=inp.value.trim(),q=raw.toLowerCase();
-    if(!q){drop.innerHTML=quick();return}
+    if(!q){if(!qf.manual&&qf.c===undefined)qf=initQF();drop.innerHTML=quick();return}
     const ws=normQ(q),hits=books.filter(b=>smartMatch(b,ws)).sort(near).slice(0,6);
     const num=(q.match(/\d+/)||[])[0],cm=classes.filter(c=>c===num||("class "+c).startsWith(q)),bm=boards.filter(b=>b.toLowerCase().includes(q));
     drop.innerHTML=(cm.length||bm.length?`<div class="chips">${cm.map(c=>`<button class="chip" data-c="${c}">Class ${c}</button>`).join("")}${bm.map(b=>`<button class="chip" data-b="${esc(b)}">${esc(b)}</button>`).join("")}</div>`:"")+(hits.length?hits.map(b=>`<button class="sug" data-id="${b.id}">${cover(b)}<span>${esc(b.pub)} ${esc(b.t)}<br><small>Class ${esc(b.c)} · ${esc(b.b)} · ${b.free?"Free":"₹"+b.p}</small></span><small>${kmTxt(km(b))}</small></button>`).join(""):`<p class="note" style="padding:8px 2px">No exact match. Clear the search box to use the quick finder.</p>`)+`<button class="sug" data-p="${esc(raw)}"><b>See all results for "${esc(raw)}"</b></button>`};
@@ -221,14 +225,18 @@ document.querySelectorAll(".searchbox").forEach(box=>{
   drop.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
     if(t.dataset.qc!==undefined){qf.c=t.dataset.qc;fill();return}
     if(t.dataset.qb!==undefined){qf.b=t.dataset.qb;fill();return}
-    if(t.hasAttribute("data-qback")){if(qf.b!==undefined)delete qf.b;else delete qf.c;fill();return}
+    if(t.hasAttribute("data-qchange")){qf={manual:1};fill();return}
+    if(t.hasAttribute("data-qback")){qf.manual=1;delete qf.auto;if(qf.b!==undefined)delete qf.b;else delete qf.c;fill();return}
     drop.classList.remove("on");inp.blur();
     if(t.hasAttribute("data-qschool")){openOb(prefs&&!prefs.skipA?2:1);return}
     if(t.dataset.qn){const k=t.dataset.qn,c=qf.c,bd=qf.b;qf={};if(home)inp.value="";applyQF(c,bd,k);return}
     if(t.dataset.id){if(home)inp.value="";location.hash="book-"+t.dataset.id;return}
     clearF();if(t.dataset.c){$("fClass").value=t.dataset.c;setDefaultClass(t.dataset.c)}if(t.dataset.b)$("fBoard").value=t.dataset.b;if(t.dataset.p!==undefined){$("q").value=t.dataset.p;addRecent(t.dataset.p)}
     if(home)inp.value="";goBuy()});
-  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const v=inp.value;addRecent(v);clearF();$("q").value=v;drop.classList.remove("on");if(home)inp.value="";goBuy()}if(e.key==="Escape"){drop.classList.remove("on");inp.blur()}});
+  const go=()=>{const v=inp.value.trim();if(!v){inp.focus();open();return}addRecent(v);clearF();$("q").value=v;drop.classList.remove("on");inp.blur();if(home)inp.value="";goBuy()};
+  box.querySelector(".sbtn").addEventListener("mousedown",e=>e.preventDefault());
+  box.querySelector(".sbtn").addEventListener("click",e=>{e.preventDefault();go()});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go()}if(e.key==="Escape"){drop.classList.remove("on");inp.blur()}});
   inp.addEventListener("blur",()=>setTimeout(()=>drop.classList.remove("on"),150));
 });
 const modal=$("modal"),sheet=$("sheet");const closeM=()=>{modal.classList.remove("on");if(onCancel){const f=onCancel;onCancel=null;f()}};let onCancel=null;
@@ -253,7 +261,7 @@ function requireLogin(next,title,cancel){
     if(stage===1){if($("lotp").value!=="1234")return msg("Wrong code. In this demo the code is 1234.");msg("");$("lg1").classList.add("hide");$("lgOtp").classList.add("hide");$("lg2").classList.remove("hide");$("lgo").textContent="Continue";stage=2;$("lnm").focus();return}
     const n=$("lnm").value.trim(),u18=role==="student"&&$("lu18").checked,par=$("lpar").value.replace(/\D/g,"");
     if(!n)return msg("Please enter your name.");if(u18&&!/^[6-9]\d{9}$/.test(par))return msg("Students under 18 need a parent's 10-digit number.");
-    user={n,ph,role,c:$("lcl").value,u18,par};save("bw-user",user);prefs={...(prefs||{a:0,sc:-1}),c:user.c};save("bw-prefs",prefs);
+    user={n,ph,role,c:$("lcl").value,u18,par};save("bw-user",user);prefs={...(prefs||{a:0,sc:-1}),c:user.c,cSet:true};save("bw-prefs",prefs);
     onCancel=null;modal.classList.remove("on");drawHome();next()});
 }
 function quickView(id){const b=byId(id);
@@ -315,7 +323,7 @@ function thanks(hid){const h=helpers.find(x=>x.id===hid);
   openM(`<div class="ty"><div class="bigheart"><svg class="i"><use href="#i-heart"/></svg></div><h2 id="mTitle">It's yours, free!</h2><p>${esc(h.n)} gave this book so you can study. Send some love to say thanks.</p>${loveBtn(hid,"Send love to "+h.n.split(" ")[0])}<div class="quick" style="justify-content:center;flex-wrap:wrap;margin-top:14px">${["Thank you so much!","This will really help me","I'll pass it on next year"].map(n=>`<button class="chip" data-note="${esc(n)}">${esc(n)}</button>`).join("")}</div><p class="note" id="tyMsg" style="min-height:20px;margin:8px 0"></p><a class="btn alt wide" href="#orders" id="tyGo">See my order</a></div>`);
   $("tyGo").addEventListener("click",()=>modal.classList.remove("on"))}
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2400)}
-function setDefaultClass(c){if(me().c===c)return;prefs={...(prefs||{a:0,sc:-1}),c};save("bw-prefs",prefs);if(user){user.c=c;save("bw-user",user)}toast(`Class ${c} saved as your default class`)}
+function setDefaultClass(c){if(me().c===c){if(prefs&&!prefs.cSet){prefs.cSet=true;save("bw-prefs",prefs)}return}prefs={...(prefs||{a:0,sc:-1}),c,cSet:true};save("bw-prefs",prefs);if(user){user.c=c;save("bw-user",user)}toast(`Class ${c} saved as your default class`)}
 let views=0,nudged=false;try{nudged=sessionStorage.getItem("bw-nudge")==="1"}catch(e){}
 function showNudge(){if(user||nudged||!prefs||$("pnudge").classList.contains("on")||modal.classList.contains("on")||$("ob").classList.contains("on"))return;nudged=true;try{sessionStorage.setItem("bw-nudge","1")}catch(e){}$("nudge").classList.add("on")}
 function nudgeCheck(){if(views>=2)setTimeout(showNudge,1200)}
@@ -374,7 +382,7 @@ let pnShown=false;try{pnShown=sessionStorage.getItem("bw-pn")==="1"}catch(e){}
 function showPassNudge(){if(pnShown||!prefs||me().c==="1"||modal.classList.contains("on")||$("ob").classList.contains("on")||$("nudge").classList.contains("on")||$("snudge").classList.contains("on")||!hasSch()&&!snShown){if(!pnShown)setTimeout(showPassNudge,8000);return}
   pnShown=true;try{sessionStorage.setItem("bw-pn","1")}catch(e){}const s=hasSch()?schools[me().sc]:null;
   $("pnText").innerHTML=`<b>A junior needs your old books</b><div class="meta">${waiting()} juniors ${s?"at "+esc(s.n):"near you"} are looking for Class ${prevC()} books. Make their day!</div>`;$("pnudge").classList.add("on")}
-setTimeout(showPassNudge,12000);
+setTimeout(showPassNudge,8000);
 $("pnLater").addEventListener("click",()=>$("pnudge").classList.remove("on"));
 const fem=new Set([1,3,5,7,8]);
 function avatar(h){const c=schools[h.sc].col,skin=["#f1c27d","#e0ac69","#c68642","#f6d2a8","#d9a066"][h.id%5],hair=["#2b1d14","#3b2a1e","#1a1a1a","#4a2f1b"][h.id%4],f=fem.has(h.id);
@@ -399,12 +407,14 @@ setTimeout(showSchNudge,9000);
 $("snGo").addEventListener("click",()=>{$("snudge").classList.remove("on");openOb(prefs&&prefs.a!=null&&!prefs.skipA?2:1)});
 $("snLater").addEventListener("click",()=>$("snudge").classList.remove("on"));
 let hqf={};
-function drawHomeQF(){$("homeQF").innerHTML=`<div class="hqf-top"><svg class="i"><use href="#i-search"/></svg><span>Find your books in 3 taps</span></div>`+qfBody(hqf)}
+function drawHomeQF(){if(!hqf.manual&&hqf.c===undefined)hqf=initQF();$("homeQF").innerHTML=`<div class="hqf-top"><svg class="i"><use href="#i-search"/></svg><span>Find your books in 3 taps</span></div>`+qfBody(hqf)}
 $("homeQF").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
   if(t.dataset.qc!==undefined){hqf.c=t.dataset.qc;drawHomeQF();return}
   if(t.dataset.qb!==undefined){hqf.b=t.dataset.qb;drawHomeQF();return}
-  if(t.hasAttribute("data-qback")){if(hqf.b!==undefined)delete hqf.b;else delete hqf.c;drawHomeQF();return}
+  if(t.hasAttribute("data-qchange")){hqf={manual:1};drawHomeQF();return}
+  if(t.hasAttribute("data-qback")){hqf.manual=1;delete hqf.auto;if(hqf.b!==undefined)delete hqf.b;else delete hqf.c;drawHomeQF();return}
   if(t.dataset.qn){const c=hqf.c,bd=hqf.b;hqf={};applyQF(c,bd,t.dataset.qn);setTimeout(drawHomeQF,50)}});
+document.addEventListener("click",e=>{const c=e.target.closest(".pclose");if(c)c.parentElement.classList.remove("on")});
 const screens=["home","buy","sell","helpers","orders","profile","book","checkout","school"];
 function route(){
   if(!prefs){openOb(1);return}
@@ -455,13 +465,23 @@ $("gps").addEventListener("click",()=>{obMsg("Finding your location…");
 $("locNext").addEventListener("click",()=>{if(draft.a!==null){if(draft.sc!==null&&schools[draft.sc]&&distA(draft.a,schools[draft.sc].a,0)>30)draft.sc=null;step(2)}});
 $("schQ").addEventListener("input",paintSchools);
 $("schType").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;draft.t=b.dataset.t;$("schType").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));paintSchools()});
-$("schList").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;draft.sc=+b.dataset.s;paintSchools()});
-const finishOb=sc=>{prefs={a:draft.a??0,sc,c:$("obClass").value,lat:draft.lat??null,lon:draft.lon??null};save("bw-prefs",prefs);if(user){user.c=prefs.c;save("bw-user",user)}$("ob").classList.remove("on");if(!location.hash)location.hash="home";route()};
-$("schNext").addEventListener("click",()=>{if(draft.sc!==null)finishOb(draft.sc)});
+$("schList").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;draft.sc=+b.dataset.s;paintSchools();openClsPop()});
+let clsSel=null;
+function paintCls(){$("clsGrid").innerHTML=classes.map(c=>`<button data-cl="${c}" aria-pressed="${clsSel===c}"><small>Class</small>${c}</button>`).join("");$("clsGo").disabled=clsSel===null}
+function openClsPop(){clsSel=prefs?.cSet?me().c:null;$("clsSch").textContent=schools[draft.sc].n;paintCls();$("clsPop").classList.add("on")}
+const closeCls=()=>$("clsPop").classList.remove("on");
+$("clsGrid").addEventListener("click",e=>{const b=e.target.closest("[data-cl]");if(!b)return;clsSel=b.dataset.cl;paintCls()});
+$("clsGo").addEventListener("click",()=>{if(clsSel===null)return;$("obClass").value=clsSel;closeCls();finishOb(draft.sc,true)});
+$("clsSkip").addEventListener("click",()=>{closeCls();finishOb(draft.sc,false)});
+$("clsX").addEventListener("click",closeCls);
+$("clsPop").addEventListener("click",e=>{if(e.target.id==="clsPop")closeCls()});
+const finishOb=(sc,cs)=>{const was=!!prefs?.cSet;prefs={a:draft.a??0,sc,c:$("obClass").value,lat:draft.lat??null,lon:draft.lon??null,cSet:was||!!cs};save("bw-prefs",prefs);if(user){user.c=prefs.c;save("bw-user",user)}$("ob").classList.remove("on");if(!location.hash)location.hash="home";route()};
+$("schNext").addEventListener("click",()=>{if(draft.sc!==null)finishOb(draft.sc,true)});
 $("schSkip").addEventListener("click",()=>finishOb(-1));
 $("locSkip").addEventListener("click",()=>{const sk=draft.a===null;if(sk)draft.a=0;finishOb(-1);if(sk){prefs.skipA=true;save("bw-prefs",prefs)}});
 $("obBack").addEventListener("click",()=>step(1));
 $("locBtn").addEventListener("click",()=>openOb(1));
 $("pickBtn").addEventListener("click",()=>openOb(prefs?2:1));
+$("heroPill").addEventListener("click",()=>openOb(hasSch()||!prefs?.skipA?2:1));
 $("sClass").value=me().c;sellPrev();route();
 }

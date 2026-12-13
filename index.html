@@ -31,6 +31,7 @@
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
@@ -61,12 +62,22 @@
       <input type="search" id="schQ" placeholder="Search school name" aria-label="Search school">
       <div class="pills" id="schType"><button data-t="" aria-pressed="true">All</button><button data-t="Govt" aria-pressed="false">Government</button><button data-t="Private" aria-pressed="false">Private</button></div>
       <div class="schools" id="schList"></div>
-      <div><label class="f" for="obClass" style="color:#77705c">Your class this year</label><select id="obClass"></select></div>
-      <button class="btn wide" id="schNext" disabled>Show my school's books</button>
+      <select id="obClass" class="hide" aria-hidden="true"></select>
+      <p class="small" style="text-align:center">Tap your school to continue.</p>
+      <button class="btn wide hide" id="schNext" disabled>Show my school's books</button>
       <div style="display:flex;justify-content:space-between;gap:8px"><button class="skip" id="obBack">Change location</button><button class="skip" id="schSkip">Skip for now</button></div>
     </div>
   </div>
+</div>
+<div class="clspop" id="clsPop" role="dialog" aria-modal="true" aria-labelledby="clsT"><div class="clsbox">
+  <button class="x" id="clsX" aria-label="Close">×</button>
+  <div class="clshd"><span class="ic"><svg class="i"><use href="#i-school"/></svg></span><div><small>Your school</small><b id="clsSch"></b></div></div>
+  <h2 id="clsT">Which class are you in?</h2>
+  <div class="clsgrid" id="clsGrid"></div>
+  <button class="btn wide" id="clsGo" disabled>Show my school's books</button>
+  <button class="skip" id="clsSkip">I'm a parent or not sure, skip</button>
 </div></div>
+</div>
 
 <header><div class="wrap">
   <a class="logo" href="#home"><b><svg class="i"><use href="#i-book"/></svg></b>Bukway</a>
@@ -91,15 +102,17 @@
 
 <main class="wrap">
 <section class="screen" id="s-home">
-  <div class="hero">
-    <div>
+  <div class="hero2">
+    <div class="h2l">
+      <button class="hpill" id="heroPill"><svg class="i"><use href="#i-pin"/></svg><span id="heroPillT"></span></button>
       <h1 id="heroT">School books from seniors near you</h1>
-      <p id="heroP">Buy at half price, sell to juniors, or get books and notes free from seniors.</p>
-      <div class="stats" id="heroStats"></div>
+      <p id="heroP">Buy at half price, sell to juniors, or get books free.</p>
+      <div class="searchbox" data-box="home"><label><svg class="i"><use href="#i-search"/></svg><input type="search" placeholder="Search class, board or book name" aria-label="Search books" autocomplete="off"><button class="sbtn" type="button" aria-label="Search"><svg class="i"><use href="#i-search"/></svg><span>Search</span></button></label><div class="drop"></div></div>
+      <div class="hchips" id="heroChips"></div>
+      <div class="hstats" id="heroStats"></div>
       <a class="splink hide" id="schLink" href="#home">Visit your school page</a>
-      <div class="searchbox" data-box="home"><label><svg class="i"><use href="#i-search"/></svg><input type="search" placeholder="Search class, board or book name" aria-label="Search books" autocomplete="off"></label><div class="drop"></div></div>
     </div>
-    <div class="stack" id="heroStack"></div>
+    <div class="h2r" aria-hidden="true"><div class="blob"></div><div class="stack" id="heroStack"></div><span class="sticker">Up to 60% off</span><span class="hheart"><svg class="i"><use href="#i-heart"/></svg></span></div>
   </div>
   <div class="events hide" id="events"></div>
   <div class="pass" id="passOn"></div>
@@ -116,6 +129,13 @@
   <div id="mySchoolRows">
     <div class="row-h"><h2 id="fromSch">From your school</h2><a href="#buy" data-go="school">See all</a></div>
     <div class="hs" id="hsSchool"></div>
+  </div>
+  <div class="row-h"><h2 id="nearT">Nearest to you</h2><a href="#buy" data-go="all">See all</a></div>
+  <p class="note" id="nearN" style="margin:-6px 0 10px"></p>
+  <div class="hs" id="hsNear"></div>
+  <div class="row-h"><h2 id="forClass">For your class</h2><a href="#buy" data-go="myclass">See all</a></div>
+  <div class="hs" id="hsClass"></div>
+  <div id="mySchoolRows2">
     <div class="row-h"><h2>Seniors helping for free</h2><a href="#helpers">See all</a></div>
     <div class="hs" id="hsHelp"></div>
   </div>
@@ -124,19 +144,15 @@
   <div class="row-h"><h2>Book heroes who gave for free</h2><a href="#helpers">See all</a></div>
   <p class="note" style="margin:-6px 0 10px">Send them love for helping juniors study.</p>
   <div class="hs" id="hsHeroes"></div>
-  <div class="row-h"><h2 id="forClass">For your class</h2><a href="#buy" data-go="myclass">See all</a></div>
-  <div class="hs" id="hsClass"></div>
   <div class="row-h"><h2>Pick your board</h2></div>
   <div class="boards" id="homeBoards"></div>
-  <div class="row-h"><h2>Nearest to you</h2><a href="#buy" data-go="all">See all</a></div>
-  <div class="hs" id="hsNear"></div>
   <div class="row-h"><h2>Topper notes</h2><a href="#buy" data-go="notes">See all</a></div>
   <div class="hs" id="hsNotes"></div>
   <p class="note">Sample schools, books and seniors in Lucknow, to show how Bukway works.</p>
 </section>
 
 <section class="screen" id="s-buy">
-  <div class="searchbox" data-box="buy"><label><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="Search class, board or book name" aria-label="Search books" autocomplete="off"></label><div class="drop"></div></div>
+  <div class="searchbox" data-box="buy"><label><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="Search class, board or book name" aria-label="Search books" autocomplete="off"><button class="sbtn" type="button" aria-label="Search"><svg class="i"><use href="#i-search"/></svg><span>Search</span></button></label><div class="drop"></div></div>
   <div class="filters">
     <div><label class="f" for="fClass">Class</label><select id="fClass"></select></div>
     <div><label class="f" for="fBoard">Board</label><select id="fBoard"></select></div>
@@ -202,9 +218,9 @@
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="sheet" id="sheet"></div></div>
 
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="snudge" class="pop" role="dialog" aria-label="Pick your school"><div class="av"><svg class="i"><use href="#i-school"/></svg></div><div><b>Find your books faster</b><div class="meta">Pick your school and class to see books from your own seniors first, and who is giving books free.</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="snGo">Pick my school</button><button class="skip2" id="snLater">Not now</button></div></div></div>
-<div id="pnudge" role="dialog" aria-label="Pass on your books"><div class="av" style="background:light-dark(#ffe6ee,#3a1622);color:#e0245e"><svg class="i"><use href="#i-heart"/></svg></div><div><div id="pnText"></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-pass="sell">Pass them on</button><button class="skip2" id="pnLater">Later</button></div></div></div>
-<div id="nudge" role="dialog" aria-label="Log in"><div class="av"><svg class="i"><use href="#i-user"/></svg></div><div><b>Log in for a better experience</b><div class="meta">Save your class, get alerts when books from your school arrive.</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="nLogin">Log in</button><button class="skip2" id="nSkip">Skip for now</button></div></div></div>
+<div id="snudge" class="pop" role="dialog" aria-label="Pick your school"><button class="pclose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><div class="av"><svg class="i"><use href="#i-school"/></svg></div><div><b>Find your books faster</b><div class="meta">Pick your school and class to see books from your own seniors first, and who is giving books free.</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="snGo">Pick my school</button><button class="skip2" id="snLater">Not now</button></div></div></div>
+<div id="pnudge" role="dialog" aria-label="Pass on your books"><button class="pclose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><div class="av" style="background:light-dark(#ffe6ee,#3a1622);color:#e0245e"><svg class="i"><use href="#i-heart"/></svg></div><div><div id="pnText"></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-pass="sell">Pass them on</button><button class="skip2" id="pnLater">Later</button></div></div></div>
+<div id="nudge" role="dialog" aria-label="Log in"><button class="pclose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><div class="av"><svg class="i"><use href="#i-user"/></svg></div><div><b>Log in for a better experience</b><div class="meta">Save your class, get alerts when books from your school arrive.</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="nLogin">Log in</button><button class="skip2" id="nSkip">Skip for now</button></div></div></div>
 <script src="js/app.js"></script>
 </body>
 </html>
