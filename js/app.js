@@ -4,9 +4,9 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const areas=[{n:"Gomti Nagar",pin:"226010",la:26.852,lo:81.000},{n:"Indira Nagar",pin:"226016",la:26.879,lo:80.993},{n:"Aliganj",pin:"226024",la:26.892,lo:80.941},{n:"Hazratganj",pin:"226001",la:26.850,lo:80.947},{n:"Alambagh",pin:"226005",la:26.814,lo:80.902},{n:"Jankipuram",pin:"226021",la:26.930,lo:80.941},{n:"Chinhat",pin:"226028",la:26.883,lo:81.047},{n:"Aminabad",pin:"226018",la:26.846,lo:80.927},{n:"Kanpur",pin:"208001",la:26.449,lo:80.331}];
+const areas=[{n:"Noida",la:28.5355,lo:77.3910},{n:"Dwarka",la:28.5921,lo:77.0460},{n:"Ghaziabad",la:28.6692,lo:77.4538},{n:"Gurugram",la:28.4595,lo:77.0266},{n:"Rohini",la:28.7495,lo:77.0565},{n:"Laxmi Nagar",la:28.6304,lo:77.2777},{n:"Faridabad",la:28.4089,lo:77.3178},{n:"Saket",la:28.5245,lo:77.2066},{n:"Meerut",la:28.9845,lo:77.7064}];
 const schools=[
-{n:"Sunbeam Public School",t:"Private",a:0,b:"CBSE"},{n:"Kendriya Vidyalaya, Gomti Nagar",t:"Govt",a:0,b:"CBSE"},{n:"Green Field Inter College",t:"Private",a:4,b:"UP Board"},{n:"Rajkiya Inter College, Aliganj",t:"Govt",a:2,b:"UP Board"},{n:"St. Anne's Convent School",t:"Private",a:3,b:"ICSE"},{n:"Lucknow Model Academy",t:"Private",a:5,b:"CBSE"},{n:"Government Girls Inter College, Hazratganj",t:"Govt",a:3,b:"UP Board"},{n:"PM Shri Composite School, Chinhat",t:"Govt",a:6,b:"UP Board"},{n:"Rani Laxmibai Vidyalaya",t:"Private",a:7,b:"CBSE"},{n:"Jawahar Navodaya Vidyalaya",t:"Govt",a:5,b:"CBSE"},{n:"City Heights Public School",t:"Private",a:1,b:"CBSE"}];
+{n:"Sunrise Public School, Noida",t:"Private",a:0,b:"CBSE"},{n:"Kendriya Vidyalaya, Dwarka",t:"Govt",a:1,b:"CBSE"},{n:"Green Valley Inter College, Ghaziabad",t:"Private",a:2,b:"UP Board"},{n:"Rajkiya Inter College, Noida",t:"Govt",a:0,b:"UP Board"},{n:"St. Anne's Convent School, Gurugram",t:"Private",a:3,b:"ICSE"},{n:"Modern Academy, Rohini",t:"Private",a:4,b:"CBSE"},{n:"Government Girls Senior Secondary School, Laxmi Nagar",t:"Govt",a:5,b:"CBSE"},{n:"Government Senior Secondary School, Faridabad",t:"Govt",a:6,b:"Haryana Board"},{n:"Rani Laxmibai Vidyalaya, Saket",t:"Private",a:7,b:"CBSE"},{n:"Jawahar Navodaya Vidyalaya, Gurugram",t:"Govt",a:3,b:"CBSE"},{n:"City Heights Public School, Ghaziabad",t:"Private",a:2,b:"CBSE"}];
 const schoolCols=["#d32f2f","#1e5bb8","#2e7d32","#00838f","#8e1b3a","#6a3fb5","#c2185b","#e65100","#d84315","#283593","#0277bd"];
 schools.forEach((x,i)=>x.col=schoolCols[i]);
 let realS=(()=>{try{return JSON.parse(localStorage.getItem("bw-rs"))||[]}catch(e){return []}})();realS.forEach(x=>schools.push(x));
@@ -14,7 +14,7 @@ const hv=(A,B)=>{const r=Math.PI/180,x=(B.lo-A.lo)*r*Math.cos((A.la+B.la)*r/2),y
 const schLL=s=>s.lat!=null?{la:s.lat,lo:s.lon}:{la:areas[s.a].la,lo:areas[s.a].lo};
 const hashS=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
 const classes=["1","2","3","4","5","6","7","8","9","10","11","12"];
-const boards=["CBSE","ICSE","UP Board","Bihar Board","MP Board","Rajasthan Board","Maharashtra Board","NIOS"];
+const boards=["CBSE","ICSE","UP Board","Haryana Board","Rajasthan Board","Bihar Board","MP Board","NIOS"];
 const conds=["Like new","Good","Usable"];
 const popular=["NCERT","RD Sharma","Sample papers","HC Verma","Notes","Free"];
 const catalog={"9788174506368":{t:"Mathematics",pub:"NCERT",s:"Maths",m:150},"9789386320919":{t:"Mathematics",pub:"RD Sharma",s:"Maths",m:745},"9788121925143":{t:"Science",pub:"Lakhmir Singh",s:"Science",m:620}};
@@ -29,7 +29,7 @@ const seed=[
 ["Science","Lakhmir Singh","Science","9","CBSE",1,"Usable",520,170,0,0,"Pen notes on some pages",2023],
 ["Ganit Kaksha 10","UP Board","Maths","10","UP Board",2,"Good",110,50,0,0,"None",2024],
 ["Vigyan Kaksha 9","UP Board","Science","9","UP Board",3,"Like new",120,60,0,0,"None",2025],
-["Complete Class 12 set","UP Board","All subjects","12","UP Board",6,"Good",1300,550,1,0,"Some pencil marks",2024],
+["Complete Class 12 set","UP Board","All subjects","12","UP Board",3,"Good",1300,550,1,0,"Some pencil marks",2024],
 ["Concise Physics","Selina","Physics","9","ICSE",4,"Like new",640,310,0,0,"None",2025],
 ["Chemistry","Frank","Chemistry","10","ICSE",4,"Good",560,230,0,0,"Some pencil marks",2024],
 ["Concepts of Physics Vol 1","HC Verma","Physics","11","CBSE",5,"Good",695,290,0,0,"Highlighted throughout",2023],
@@ -40,7 +40,7 @@ const seed=[
 ["Hindi Kshitij","NCERT","Hindi","10","CBSE",0,"Good",120,0,0,0,"Some pencil marks",2024,1],
 ["Social Science","NCERT","SST","10","CBSE",1,"Good",180,0,0,0,"Some pencil marks",2023,1],
 ["Maths Formula Notes","Senior, 98%","Maths","10","CBSE",0,"Like new",200,0,0,1,"Handwritten",2025,1],
-["Hindi Gadya Khand","UP Board","Hindi","10","UP Board",7,"Good",90,0,0,0,"None",2023,1],
+["Hindi Kshitij","Haryana Board","Hindi","10","Haryana Board",7,"Good",90,0,0,0,"None",2023,1],
 ["English Honeydew","NCERT","English","8","CBSE",10,"Usable",65,0,0,0,"Pen notes on some pages",2022,1],
 ["Accountancy","TS Grewal","Accounts","11","CBSE",3,"Good",650,280,0,0,"Some pencil marks",2024]];
 const base=seed.map((r,i)=>({id:i+1,t:r[0],pub:r[1],s:r[2],c:r[3],b:r[4],sc:r[5],a:schools[r[5]].a,k:r[6],m:r[7],p:r[8],set:r[9],notes:r[10],w:r[11],ed:r[12],free:r[13]||0}));
@@ -52,7 +52,7 @@ const helpers=[
 {id:5,n:"Neha T.",sc:6,c:"Passed Class 12, 2024",gives:"Free Class 12 Biology notes",subj:"Biology, NEET"},
 {id:6,n:"Karan P.",sc:4,c:"Class 12",gives:"ICSE Class 9 books and notes free",subj:"Chemistry, Maths"},
 {id:7,n:"Ananya R.",sc:9,c:"Class 12",gives:"Free help for Navodaya entrance",subj:"Maths, Reasoning"},
-{id:8,n:"Pooja V.",sc:7,c:"Class 12",gives:"UP Board Hindi and Sanskrit books free",subj:"Hindi, Sanskrit"},
+{id:8,n:"Pooja V.",sc:7,c:"Class 12",gives:"Haryana Board Hindi and Sanskrit books free",subj:"Hindi, Sanskrit"},
 {id:9,n:"Rohan D.",sc:10,c:"Passed Class 10, 2025",gives:"Free Class 8 books and notes",subj:"English, Maths"}];
 const giv={1:[6,41],2:[9,57],3:[4,23],4:[7,30],5:[5,36],6:[3,18],7:[2,12],8:[4,19],9:[5,15]};helpers.forEach(h=>{h.given=giv[h.id][0];h.love=giv[h.id][1]});
 const donOf={19:1,20:3,21:1,22:8,23:9};base.forEach(b=>{if(donOf[b.id])b.don=donOf[b.id]});
@@ -86,7 +86,7 @@ const reqBtn=h=>{const r=reqs.find(r=>r.h===h.id);return r?`<button class="btn y
 const opt=(arr,all,idx)=>(all?`<option value="">${all}</option>`:"")+arr.map((v,i)=>`<option value="${idx?i:esc(v)}">${classes.includes(v)&&!idx?"Class "+v:esc(v)}</option>`).join("");
 $("fClass").innerHTML=opt(classes,"All classes");$("fBoard").innerHTML=opt(boards,"All boards");const fillSchSel=()=>{$("fSchool").innerHTML=opt(schools.map(s=>s.n),"All schools",1)};fillSchSel();$("fCond").innerHTML=opt(conds,"Any condition");
 $("sClass").innerHTML=opt(classes);$("sBoard").innerHTML=opt(boards);$("sCond").innerHTML=opt(conds);$("obClass").innerHTML=opt(classes);
-const bInfo={"CBSE":["CBSE","Central board, NCERT books"],"ICSE":["ICSE","Council board, Selina and more"],"UP Board":["UP","Uttar Pradesh state board"],"Bihar Board":["BR","Bihar state board"],"MP Board":["MP","Madhya Pradesh state board"],"Rajasthan Board":["RJ","Rajasthan state board"],"Maharashtra Board":["MH","Maharashtra state board"],"NIOS":["NIOS","Open schooling"]};
+const bInfo={"CBSE":["CBSE","Central board, NCERT books"],"ICSE":["ICSE","Council board, Selina and more"],"UP Board":["UP","Uttar Pradesh state board"],"Bihar Board":["BR","Bihar state board"],"MP Board":["MP","Madhya Pradesh state board"],"Rajasthan Board":["RJ","Rajasthan state board"],"Haryana Board":["HR","Haryana state board"],"NIOS":["NIOS","Open schooling"]};
 $("homeBoards").innerHTML=boards.map((b,i)=>{const n=books.filter(x=>x.b===b).length,[ab,sub]=bInfo[b]||[b.slice(0,3),""];return `<button class="bcard" data-board="${esc(b)}" style="--bc:${pal[i%pal.length]};animation-delay:${i*50}ms"><span class="bbadge">${esc(ab)}</span><b>${esc(b)}</b><small>${esc(sub)}</small><span class="bfoot">${n?n+" books":"Coming soon"}<svg class="i"><use href="#i-chr"/></svg></span></button>`}).join("");
 {const sc=$("homeBoards"),upd=()=>{$("bPrev").disabled=sc.scrollLeft<8;$("bNext").disabled=sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-8};
   const go=d=>sc.scrollBy({left:d*Math.max(220,sc.clientWidth*.8),behavior:"smooth"});
@@ -101,7 +101,7 @@ function drawBuy(){
   $("count").textContent=list.length+" books";
   $("buyGrid").innerHTML=list.length?list.map(card).join(""):`<div class="empty">Nothing here yet. Set Distance to "Anywhere" or clear a filter.</div>`;
 }
-function drawHeader(){applyTheme();const u=me();if(!locKnown()){$("locName").textContent="Set location";$("locSch").textContent="Find books near you"}else{$("locName").textContent=areas[u.a].n+(u.a===8?"":", Lucknow");$("locSch").textContent=hasSch()?schools[u.sc].n:"Pick your school"}paintWCount()}
+function drawHeader(){applyTheme();const u=me();if(!locKnown()){$("locName").textContent="Set location";$("locSch").textContent="Find books near you"}else{$("locName").textContent=areas[u.a].n+(u.a===8?"":", Delhi NCR");$("locSch").textContent=hasSch()?schools[u.sc].n:"Pick your school"}paintWCount()}
 function drawHome(){
   const u=me(),s=hasSch()?schools[u.sc]:null,schBooks=s?books.filter(b=>b.sc===u.sc):[],schHelp=s?helpers.filter(h=>h.sc===u.sc):[];
   $("heroT").textContent=s?"Your seniors' books, at half the price":"School books from seniors near you";
@@ -113,13 +113,13 @@ function drawHome(){
   $("heroStats").innerHTML=s?`<a href="#buy" data-go="school"><b>${schBooks.filter(b=>!b.free).length}</b> from your school</a><span>·</span><a href="#buy" data-go="free"><b>${books.filter(b=>b.free&&km(b)<=10).length}</b> free nearby</a><span>·</span><a href="#helpers"><b>${schHelp.length}</b> seniors helping</a>`:`<a href="#buy" data-go="all"><b>${books.filter(b=>km(b)<=10).length}</b> books within 10 km</a><span>·</span><a href="#helpers"><b>${helpers.length}</b> seniors giving free</a>`;
   bindGo($("heroStats"));
   const pickBooks=(schBooks.length?schBooks:books).slice().sort(near).slice(0,3);
-  $("heroStack").innerHTML=pickBooks.map(cover).join("");$("events").innerHTML=s?eventsHtml(u.sc):"";$("events").classList.toggle("hide",!s);$("hsHeroes").innerHTML=heroesHtml();drawHomeQF();$("passOn").innerHTML=passOnHtml();$("leader").innerHTML=leaderHtml();
+  $("heroStack").innerHTML=pickBooks.map(cover).join("");$("events").innerHTML=s?eventsHtml(u.sc):"";$("events").classList.toggle("hide",!s);$("hsHeroes").innerHTML=heroesHtml();$("ecoScene").innerHTML=ecoScene();bindGo($("ecoScene"));animateCounts($("ecoScene"));drawHomeQF();$("passOn").innerHTML=passOnHtml();$("leader").innerHTML=leaderHtml();
   $("pickSchool").classList.toggle("hide",!!s||!locKnown());$("schLink").classList.toggle("hide",!s);if(s)$("schLink").href="#school-"+u.sc;$("mySchoolRows").classList.toggle("hide",!s);$("mySchoolRows2").classList.toggle("hide",!s);
   if(s){$("fromSch").textContent=`From ${s.n}`;$("hsSchool").innerHTML=schBooks.sort(near).map(card).join("")||`<div class="empty">No books from your school yet. Be the first to <a href="#sell">sell one</a>.</div>`;
     $("hsHelp").innerHTML=helpers.slice().sort((a,b)=>(b.sc===u.sc)-(a.sc===u.sc)||distA(u.a,schools[a.sc].a,a.id)-distA(u.a,schools[b.sc].a,b.id)).slice(0,6).map(hcard).join("")}
   $("forClass").textContent=`For Class ${u.c}`;
   $("hsClass").innerHTML=books.filter(b=>b.c===u.c&&!b.notes).sort(near).slice(0,10).map(card).join("")||`<div class="empty">No Class ${esc(u.c)} books nearby yet.</div>`;
-  $("nearT").textContent=s?"Near you, from other schools":"Nearest to you";$("nearN").textContent=!locKnown()?"Set your location for exact distances. Showing books around Lucknow.":s?`Books from students around ${areas[u.a].n}, closest first.`:"Closest books first. Pick up yourself or get them delivered.";$("hsNear").innerHTML=books.filter(b=>!s||b.sc!==u.sc).sort((a,b)=>km(a)-km(b)).slice(0,10).map(card).join("")||`<div class="empty">No other books nearby yet.</div>`;
+  $("nearT").textContent=s?"Near you, from other schools":"Nearest to you";$("nearN").textContent=!locKnown()?"Set your location for exact distances. Showing books around Delhi NCR.":s?`Books from students around ${areas[u.a].n}, closest first.`:"Closest books first. Pick up yourself or get them delivered.";$("hsNear").innerHTML=books.filter(b=>!s||b.sc!==u.sc).sort((a,b)=>km(a)-km(b)).slice(0,10).map(card).join("")||`<div class="empty">No other books nearby yet.</div>`;
   $("hsNotes").innerHTML=books.filter(b=>b.notes).sort(near).map(card).join("");
 }
 function drawHelpers(){const u=me(),first=$("hSchool").getAttribute("aria-pressed")==="true";
@@ -177,7 +177,7 @@ function drawOrders(){
   if(!user){$("orderList").innerHTML=gateHtml("Your orders show here","Log in to buy books and see your orders.");return}
   const steps=["Parent approval","Confirmed","Picked up","Delivered"];
   const rq=reqs.map(r=>{const h=helpers.find(x=>x.id===r.h);return `<div class="order"><div class="top">${avatar(h)}<div><b>Talk request to ${esc(h.n)}</b><div class="meta">${r.ok?"Accepted · call through your Bukway masked number":"Waiting for "+esc(h.n)+" to accept"}</div></div><button class="chip" data-req="${h.id}">${r.ok?"Call or chat":"View"}</button></div></div>`}).join("");
-  $("orderList").innerHTML=(orders.length||reqs.length)?orders.map(o=>{const b=byId(o.b)||{id:0,t:"Book",pub:"",c:"",b:"",notes:0};const s=o.way==="Doorstep delivery"?steps:["Parent approval","Confirmed","Ready for pickup","Collected"];return `<div class="order"><div class="top">${cover(b)}<div><b>${esc(b.pub)} ${esc(b.t)}</b><div class="meta">${esc(o.way)} · ${esc(o.pay)} · ₹${o.tot}</div></div></div><div class="track">${s.map((t,i)=>`<span class="${i<=o.step?"on":""}">${t}</span>`).join("")}</div>${o.step<3?`<button class="chip" style="margin-top:10px" data-adv="${o.id}">Demo: next step</button>`:""}${o.don?`<div style="margin-top:10px">${loveBtn(o.don,"Thank "+helpers.find(h=>h.id===o.don).n.split(" ")[0])}</div>`:""}</div>`}).join("")+rq:`<div class="empty">No orders yet. <a href="#buy">Find a book near you</a>.</div>`;
+  $("orderList").innerHTML=(orders.length||reqs.length)?orders.map(o=>{const b=byId(o.b)||{id:0,t:"Book",pub:"",c:"",b:"",notes:0};const s=o.way==="Doorstep delivery"?steps:["Parent approval","Confirmed","Ready for pickup","Collected"];return `<div class="order"><div class="top">${cover(b)}<div><b>${esc(b.pub)} ${esc(b.t)}</b><div class="meta">${esc(o.way)} · ${esc(o.pay)} · ₹${o.tot}</div></div></div><div class="track">${s.map((t,i)=>`<span class="${i<=o.step?"on":""}">${t}</span>`).join("")}</div>${o.step<3?`<button class="chip" style="margin-top:10px" data-adv="${o.id}">Demo: next step</button>`:""}${o.don?`<div style="margin-top:10px">${loveBtn(o.don,"Thank "+helpers.find(h=>h.id===o.don).n.split(" ")[0])}</div>`:""}</div>`}).join("")+rq:bagKid("No orders yet. Your next book is waiting nearby.",`<a class="btn" href="#buy">Find a book near you</a>`);
 }
 const setTog=(id,key,v)=>{st[key]=v;$(id).setAttribute("aria-pressed",v)};
 [["tSchool","school"],["tSet","set"],["tNotes","notes"],["tFree","free"]].forEach(([id,key])=>$(id).addEventListener("click",()=>{if(key==="school"&&!hasSch()){openOb(2);return}setTog(id,key,!st[key]);drawBuy()}));
@@ -386,7 +386,7 @@ function passSheet(mode){
     paint()},"Log in to pass on your books")}
 function shareCard(o){const s=hasSch()?schools[me().sc]:null,name=user?.n?.split(" ")[0]||"I",kg=(o.n*.4).toFixed(1);
   const text=`I just passed my Class ${o.c} books to juniors${s?" at "+s.n:""} on Bukway! ${o.free?"Gifted them free":"Sold them at half price"} and saved juniors Rs ${o.saved}. Pass yours on too!`;
-  openM(`<div class="ty"><h2 id="mTitle">You made a junior's day!</h2><div class="sc-card"><small>BUKWAY · ${esc(s?s.n:"Lucknow")}</small><h2>${esc(name)} passed ${o.n} book${o.n>1?"s":""} to juniors</h2><div>${o.free?"Gifted free":"Sold at half price"} · saved juniors ₹${o.saved} · ${kg} kg paper reused</div>${heartSvg}</div><p>Share it and get your friends to pass on their books too.</p><div class="grid2"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn alt" id="cpy">Copy message</button></div><p class="note" id="cpyMsg" style="min-height:20px;margin-top:8px"></p><button class="skip2" id="scDone">Done</button></div>`);
+  openM(`<div class="ty"><h2 id="mTitle">You made a junior's day!</h2><div class="sc-card"><small>BUKWAY · ${esc(s?s.n:"Delhi NCR")}</small><h2>${esc(name)} passed ${o.n} book${o.n>1?"s":""} to juniors</h2><div>${o.free?"Gifted free":"Sold at half price"} · saved juniors ₹${o.saved} · ${kg} kg paper reused</div>${heartSvg}</div><p>Share it and get your friends to pass on their books too.</p><div class="grid2"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn alt" id="cpy">Copy message</button></div><p class="note" id="cpyMsg" style="min-height:20px;margin-top:8px"></p><button class="skip2" id="scDone">Done</button></div>`);
   $("cpy").addEventListener("click",()=>{const done=()=>$("cpyMsg").textContent="Copied! Paste it in your class group.";try{navigator.clipboard.writeText(text).then(done,()=>{$("cpyMsg").textContent=text})}catch(e){$("cpyMsg").textContent=text}});
   $("scDone").addEventListener("click",()=>modal.classList.remove("on"))}
 function impactHtml(){const gifted=mine.filter(b=>b.free).length,saved=mine.reduce((a,b)=>a+(b.m-b.p),0),kg=(mine.length*.4).toFixed(1);
@@ -406,7 +406,7 @@ const pMsg=["Dear students, before you buy new books, check if a senior already 
 function drawSchool(i){const sc=schools[i],el=$("s-school");if(!sc){location.hash="home";return}
   const bk=books.filter(b=>b.sc===i).sort((a,b)=>km(a)-km(b)),hp=helpers.filter(h=>h.sc===i),order=schools.map((x,j)=>j).sort((a,b)=>passed(b)-passed(a)),rank=order.indexOf(i)+1,mineSch=me().sc===i,d=(sc.lat!=null||prefs?.lat!=null)?hv(prefs?.lat!=null?{la:prefs.lat,lo:prefs.lon}:{la:areas[me().a].la,lo:areas[me().a].lo},schLL(sc)):distA(me().a,sc.a,i+3);
   el.innerHTML=`<a class="back" href="#home"><svg class="i"><use href="#i-back"/></svg>Home</a>
-  <div class="sp-hero" style="background-color:${sc.col};background-image:${patBg(sc.col)}"><div><span class="sp-type">${sc.t==="Govt"?"Government school":"Private school"} · ${esc(sc.b)}</span><h1>${esc(sc.n)}</h1><p>${sc.real?esc(sc.addr||"Near you")+" · on OpenStreetMap":esc(areas[sc.a].n)+", Lucknow"} · ${kmTxt(d)} from you</p>${mineSch?`<span class="sp-type" style="background:#fff;color:${sc.col}">Your school</span>`:`<button class="btn" id="setSch" style="background:#fff;color:${sc.col}">Set as my school</button>`}</div><div class="sp-art">${schoolArt(sc)}</div></div>
+  <div class="sp-hero" style="background-color:${sc.col};background-image:${patBg(sc.col)}"><div><span class="sp-type">${sc.t==="Govt"?"Government school":"Private school"} · ${esc(sc.b)}</span><h1>${esc(sc.n)}</h1><p>${sc.real?esc(sc.addr||"Near you")+" · on OpenStreetMap":esc(areas[sc.a].n)+", Delhi NCR"} · ${kmTxt(d)} from you</p>${mineSch?`<span class="sp-type" style="background:#fff;color:${sc.col}">Your school</span>`:`<button class="btn" id="setSch" style="background:#fff;color:${sc.col}">Set as my school</button>`}</div><div class="sp-art">${schoolArt(sc)}</div></div>
   <div class="sp-stats"><div><b>${bk.filter(b=>!b.free).length}</b>books for sale</div><div><b>${bk.filter(b=>b.free).length}</b>free books</div><div><b>${hp.length}</b>seniors helping</div><div><b>#${rank}</b>in the book challenge</div></div>
   <div class="pr"><div class="pr-ic"><svg class="i"><use href="#i-school"/></svg></div><div><span class="tag">From the Principal's desk</span><blockquote>${esc(pMsg[i%3])}</blockquote><p class="note">Sample message. Schools can post their own message on Bukway.</p><div class="pass-b" style="margin-top:10px"><button class="btn" data-pass="sell">Sell my old books</button><button class="btn alt" data-pass="gift">${heartSvg}Gift to a junior</button></div></div></div>
   <div class="events" style="margin-top:6px">${eventsHtml(i)}</div>
@@ -429,7 +429,7 @@ function toggleWish(id,btn){const on=!wOn(id);wish=on?[id,...wish]:wish.filter(x
   document.querySelectorAll(`[data-wish="${id}"]`).forEach(b=>{b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);const sp=b.querySelector("span");if(sp)sp.textContent=on?"Saved":"Save"});
   if(on){btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop")}
   paintWCount();toast(on?"Saved to your wishlist":"Removed from wishlist");if(location.hash==="#wishlist")drawWish()}
-function drawWish(){const list=wish.map(byId).filter(Boolean);$("wishGrid").innerHTML=list.length?list.map(card).join(""):`<div class="empty"><svg class="i" style="width:34px;height:34px"><use href="#i-bookmark"/></svg><p>No saved books yet.</p><a class="btn" href="#buy">Find books</a></div>`}
+function drawWish(){const list=wish.map(byId).filter(Boolean);$("wishGrid").innerHTML=list.length?list.map(card).join(""):bagKid("No saved books yet. Tap the bookmark on any book to save it here.",`<a class="btn" href="#buy">Find books</a>`)}
 const pdItems=()=>[["#profile","My profile","i-user"],["#orders","Track orders","i-truck",orders.length],["#wishlist","Wishlist","i-bookmark",wish.length],["#sell","Sell or gift a book","i-plus"],["#helpers","Seniors helping free","i-heart"]];
 function paintPD(){$("pDrop").innerHTML=`<div class="pd-hd">${user?`<div class="av">${esc(user.n[0].toUpperCase())}</div><div><b>${esc(user.n)}</b><small>+91 ${esc(user.ph)}</small></div>`:`<div class="av"><svg class="i"><use href="#i-user"/></svg></div><div><b>Hello!</b><small>Log in to buy and sell</small></div>`}</div>`+pdItems().map(([h,t,ic,n])=>`<a href="${h}" role="menuitem"><svg class="i"><use href="#${ic}"/></svg><span>${t}</span>${n?`<b class="nb">${n}</b>`:""}</a>`).join("")+`<button data-pd="loc" role="menuitem"><svg class="i"><use href="#i-pin"/></svg><span>Change location or school</span></button>`+(user?`<button data-pd="out" role="menuitem"><svg class="i"><use href="#i-out"/></svg><span>Log out</span></button>`:`<button data-pd="in" class="pd-login" role="menuitem"><svg class="i"><use href="#i-user"/></svg><span>Log in</span></button>`)}
 function closePD(){$("pDrop").classList.remove("on");$("pBtn").setAttribute("aria-expanded","false")}
@@ -449,6 +449,46 @@ function drawProfile(){const el=$("profBox"),u=me();
   el.querySelectorAll("[data-pm]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.pm==="loc")openOb(locKnown()?2:1);else{$("themeBtn").click();drawProfile()}}));
   if($("logout"))$("logout").addEventListener("click",()=>{user=null;save("bw-user",null);toast("Logged out");route()})}
 addEventListener("scroll",()=>document.querySelector("header").classList.toggle("scrolled",scrollY>8),{passive:true});
+setTimeout(()=>{const s=$("splash");if(s){s.classList.add("out");setTimeout(()=>s.remove(),500)}},900);
+function playMascot(){const l=$("logo");if(!l||window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;l.classList.remove("mplay");void l.offsetWidth;l.classList.add("mplay");setTimeout(()=>l.classList.remove("mplay"),5600)}
+setTimeout(playMascot,1300);setInterval(()=>{if(!document.hidden)playMascot()},30000);
+$("logo").addEventListener("mouseenter",()=>{if(!$("logo").classList.contains("mplay"))playMascot()});
+function kid(o){const s=o.shirt||"var(--y)",sk=o.skin||"#f6c99a",hr=o.hair||"#2b1d14",f=o.girl;
+  const arms=o.arms==="give"?`<path d="M40 56 L58 62" stroke="${sk}" stroke-width="7" stroke-linecap="round"/><path d="M20 56 L14 74" stroke="${sk}" stroke-width="7" stroke-linecap="round"/>`
+   :o.arms==="reach"?`<path d="M20 56 L2 60" stroke="${sk}" stroke-width="6" stroke-linecap="round"/><path d="M40 56 L46 74" stroke="${sk}" stroke-width="6" stroke-linecap="round"/>`
+   :o.arms==="hold"?`<path d="M18 56 L14 70 L24 72" fill="none" stroke="${sk}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 56 L46 70 L36 72" fill="none" stroke="${sk}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`
+   :o.arms==="wave"?`<g class="k-wave"><path d="M40 54 L54 36" stroke="${sk}" stroke-width="6" stroke-linecap="round"/><circle cx="55" cy="34" r="4" fill="${sk}"/></g><path d="M20 56 L16 74" stroke="${sk}" stroke-width="6" stroke-linecap="round"/>`
+   :`<path d="M20 56 L16 74" stroke="${sk}" stroke-width="6" stroke-linecap="round"/><path d="M40 56 L44 74" stroke="${sk}" stroke-width="6" stroke-linecap="round"/>`;
+  return `<g class="kid">${o.bag?`<rect x="5" y="44" width="17" height="30" rx="6" fill="#2f3a56"/><rect x="8" y="50" width="11" height="8" rx="2" fill="#3e4a6b"/>`:""}${f?`<circle cx="44" cy="20" r="7" fill="${hr}"/>`:""}<rect class="kl" x="21" y="80" width="8" height="28" rx="4" fill="#2f3a56"/><rect class="kr" x="31" y="80" width="8" height="28" rx="4" fill="#2f3a56"/><ellipse cx="25" cy="108" rx="6" ry="3" fill="#222"/><ellipse cx="35" cy="108" rx="6" ry="3" fill="#222"/><path d="M15 84 C15 58 21 48 30 48 C39 48 45 58 45 84 Z" fill="${s}"/><path d="M26 48 L30 56 L34 48" fill="#fff" opacity=".8"/>${arms}<circle cx="30" cy="28" r="16" fill="${sk}"/>${f?`<path d="M14 27c0-11 7-17 16-17s16 6 16 17c-3-6-9-9-16-9s-13 3-16 9z" fill="${hr}"/>`:`<path d="M14 26c0-11 7-17 16-17s16 6 16 17c-5-5-10-7-16-7s-11 2-16 7z" fill="${hr}"/>`}<g class="k-eyes"><circle cx="25" cy="29" r="1.9" fill="#2b1d14"/><circle cx="35" cy="29" r="1.9" fill="#2b1d14"/></g><circle cx="21" cy="34" r="2.4" fill="#ff8a8a" opacity=".55"/><circle cx="39" cy="34" r="2.4" fill="#ff8a8a" opacity=".55"/><path d="M26 35 q4 4 8 0" fill="none" stroke="#2b1d14" stroke-width="1.6" stroke-linecap="round"/></g>`}
+const bookG=(c,w=26,h=18)=>`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="2" fill="${c}"/><rect x="-0.8" y="${-h/2}" width="1.6" height="${h}" fill="#fff" opacity=".7"/><path d="M${-w/2+3} ${-h/2+5}h${w/2-6}M${-w/2+3} ${-h/2+9}h${w/2-6}M3 ${-h/2+5}h${w/2-6}M3 ${-h/2+9}h${w/2-6}" stroke="#fff" stroke-width="1.2" opacity=".8"/>`;
+const heartP='<path d="M0 8s-9-5.5-9-11.5a4.5 4.5 0 0 1 9-1.2 4.5 4.5 0 0 1 9 1.2C9 2.5 0 8 0 8z" fill="#e0245e"/>';
+const cloud=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="cloud"><ellipse cx="0" cy="0" rx="26" ry="11" fill="var(--card)"/><ellipse cx="14" cy="-7" rx="15" ry="11" fill="var(--card)"/><ellipse cx="-12" cy="-4" rx="11" ry="8" fill="var(--card)"/></g></g>`;
+function ecoScene(){const reused=12480,kg=Math.round(reused*.4),trees=Math.round(kg/59);
+  return `<div class="eco-in"><div class="eco-txt"><span class="tag gift">${heartSvg} Good for you, good for the planet</span><h2>One book, two happy students</h2><p>When a senior passes a book on, the junior saves money, the senior earns or helps, and no new paper is cut.</p>
+  <div class="eco-stats"><div><b data-count="${reused}">0</b><span>books reused in Delhi NCR</span></div><div><b data-count="${kg}" data-suf=" kg">0</b><span>paper saved</span></div><div><b data-count="${trees}">0</b><span>trees saved</span></div></div><p class="note" style="margin-top:8px">Sample numbers. About 0.4 kg of paper per book.</p>
+  <div class="pass-b" style="margin-top:12px"><button class="btn" data-pass="sell">Pass on my books</button><a class="btn alt" href="#buy" data-go="all">Buy used books</a></div></div>
+  <svg class="eco-svg" viewBox="24 18 476 214" role="img" aria-label="A senior with a school bag hands a book to a junior, a heart appears and a small plant grows">
+   <circle cx="455" cy="48" r="26" fill="var(--y)" opacity=".35"/>${cloud(110,44,1)}${cloud(330,30,.8)}
+   <path d="M0 206 H520" stroke="var(--line)" stroke-width="3"/>
+   <g transform="translate(40 120)"><g class="tree"><rect x="16" y="40" width="9" height="46" rx="3" fill="#8b5e3c"/><circle cx="20" cy="30" r="24" fill="#5fbf73"/><circle cx="4" cy="44" r="15" fill="#4caf63"/><circle cx="36" cy="44" r="15" fill="#4caf63"/></g></g>
+   <g transform="translate(130 98)"><g class="kid-s">${kid({arms:"give",bag:1})}</g></g>
+   <g transform="translate(330 124) scale(.75)"><g class="kid-j">${kid({arms:"reach",shirt:"#4f8ef7",girl:1,hair:"#3b2a1e",skin:"#e8b48a"})}</g></g>
+   <g transform="translate(196 157)"><g class="hb">${bookG("#e4572e")}</g></g>
+   <g transform="translate(355 112)"><g class="hh">${heartP}</g></g>
+   <g transform="translate(262 206)"><g class="sprout"><path d="M0 0 V-22" stroke="#4caf63" stroke-width="3" stroke-linecap="round"/><path d="M0 -14 C-12 -16 -14 -26 -14 -26 C-4 -26 0 -20 0 -14Z" fill="#5fbf73"/><path d="M0 -18 C12 -20 14 -30 14 -30 C4 -30 0 -24 0 -18Z" fill="#5fbf73"/></g></g>
+   <g transform="translate(72 148)"><g class="leaf"><path d="M0 0 C-6 -4 -6 -12 0 -16 C6 -12 6 -4 0 0Z" fill="#5fbf73"/></g></g>
+  </svg></div>`}
+function carryScene(){return `<svg class="carry-svg" viewBox="0 0 360 170" role="img" aria-label="A student walks along carrying a stack of books to pass on">
+  ${cloud(60,34,.7)}${cloud(250,24,.6)}<path d="M0 156 H360" stroke="var(--line)" stroke-width="3"/>
+  <g class="road"><path d="M0 164 H18 M40 164 H58 M80 164 H98 M120 164 H138 M160 164 H178 M200 164 H218 M240 164 H258 M280 164 H298 M320 164 H338 M360 164 H378 M400 164 H418" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/></g>
+  <g class="bush"><g transform="translate(330 138)"><circle r="12" fill="#5fbf73"/><circle cx="12" cy="4" r="9" fill="#4caf63"/></g></g>
+  <g transform="translate(150 48)"><g class="walker">${kid({arms:"hold",bag:1})}<g class="stack"><g transform="translate(30 70)">${bookG("#4f8ef7",30,9)}</g><g transform="translate(30 61)">${bookG("#2bb3a3",28,9)}</g><g transform="translate(30 52)">${bookG("#ff7a59",26,9)}</g></g></g></g>
+  <g transform="translate(205 40)"><g class="hh2">${heartP}</g></g></svg>`}
+function bagKid(msg,cta){return `<div class="empty bagkid"><svg viewBox="0 0 120 130" width="120" height="130" aria-hidden="true"><ellipse cx="60" cy="124" rx="34" ry="4" fill="#000" opacity=".08"/><g transform="translate(30 12)">${kid({arms:"wave",bag:1})}</g><g transform="translate(22 66)"><rect x="-2" y="-8" width="6" height="12" fill="#ff7a59"/><rect x="5" y="-11" width="6" height="15" fill="#4f8ef7"/></g></svg><p>${msg}</p>${cta||""}</div>`}
+function animateCounts(root){const els=root.querySelectorAll("[data-count]");if(!els.length)return;
+  const run=()=>els.forEach(el=>{const to=+el.dataset.count,suf=el.dataset.suf||"",t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e).toLocaleString("en-IN")+suf;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+  if(!window.IntersectionObserver){run();return}const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();run()}},{threshold:.3});io.observe(root)}
+$("carryScene").innerHTML=carryScene();
 const screens=["home","buy","sell","helpers","orders","profile","book","checkout","school","wishlist"];
 function route(){
   if(!prefs){prefs={a:0,sc:-1,c:"10",skipA:true,guest:true};save("bw-prefs",prefs)}
@@ -487,12 +527,12 @@ function fetchSchools(la,lo){const near=()=>schools.filter(s=>s.real&&hv({la,lo}
       const s={n:name.slice(0,70),t:gov?"Govt":"Private",a:best,b,col:schoolCols[hashS(id)%schoolCols.length],real:1,osm:id,lat,lon,addr:t["addr:suburb"]||t["addr:street"]||t["addr:city"]||""};schools.push(s);realS.push(s)});
     try{localStorage.setItem("bw-rs",JSON.stringify(realS))}catch(e){}fillSchSel();
     cs.push({la,lo,t:Date.now()});save("bw-rsc",cs.slice(-10));return near()})}
-const obMsg=t=>{const m=$("gpsMsg");m.textContent=t;m.classList.toggle("on",!!t)};
+const BOOKLOAD=`<div class="bookload" aria-hidden="true"><div class="bk"><i></i><i></i><i></i><i></i></div></div>`;
+const obMsg=(t,load)=>{const m=$("gpsMsg");m.innerHTML=(load?BOOKLOAD:"")+`<span>${esc(t)}</span>`;m.classList.toggle("on",!!t);m.classList.toggle("withload",!!load)};
 $("obAreas").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;draft.a=+b.dataset.a;draft.lat=draft.lon=null;obMsg("");paintAreas()});
-$("pinGo").addEventListener("click",()=>{const p=$("pin").value.trim(),i=areas.findIndex(a=>a.pin===p);if(i>=0){draft.a=i;draft.lat=draft.lon=null;obMsg("Found: "+areas[i].n+(i===8?"":", Lucknow"));paintAreas()}else obMsg(/^\d{6}$/.test(p)?"Bukway isn't in this area yet. Try a Lucknow pincode like 226010.":"Enter a 6-digit pincode.")});
-$("gps").addEventListener("click",()=>{obMsg("Finding your location…");
-  const fail=()=>obMsg("Couldn't get your location. Check that location is allowed for this site (it's always blocked inside Claude's preview). For now, enter your pincode or pick your area.");
-  const schM=(t,load)=>{const m=$("schMsg");m.textContent=t;m.classList.toggle("on",!!t);m.classList.toggle("loading",!!load)};
+$("gps").addEventListener("click",()=>{obMsg("Finding your location…",1);
+  const fail=()=>obMsg("Couldn't get your location. Check that location is allowed for this site (it's always blocked inside Claude's preview). For now, pick your area below.");
+  const schM=(t,load)=>{const m=$("schMsg");m.innerHTML=(load?BOOKLOAD:"")+`<span>${esc(t)}</span>`;m.classList.toggle("on",!!t);m.classList.toggle("withload",!!load)};
   try{if(!navigator.geolocation)return fail();navigator.geolocation.getCurrentPosition(p=>{const{latitude:la,longitude:lo}=p.coords;let best=0,bd=1e9;areas.forEach((a,i)=>{const d=hv({la,lo},a);if(d<bd){bd=d;best=i}});draft.a=best;draft.lat=la;draft.lon=lo;paintAreas();obMsg("");
     step(2);schM("Finding real schools near you…",1);
     fetchSchools(la,lo).then(n=>{schM(n?`Found ${n} real schools within 3 km of you.`:"No schools on the map near you yet, so these are Bukway's demo schools.");if(!$("ob2").classList.contains("hide"))paintSchools()}).catch(()=>schM("Couldn't load real schools right now (no internet, or the map service is busy). You can pick a demo school or try again later."))},fail,{timeout:8000,maximumAge:600000,enableHighAccuracy:false})}catch(e){fail()}});
