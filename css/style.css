@@ -387,3 +387,146 @@ a.lb-row{text-decoration:none;transition:background .2s}a.lb-row:hover{backgroun
 .pclose{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;border:0;background:var(--yl);color:var(--ink);display:grid;place-items:center;transition:background .2s,transform .15s}
 .pclose:hover{background:var(--line)}.pclose:active{transform:scale(.92)}.pclose svg{width:18px;height:18px}
 #nudge>div:last-child,#pnudge>div:last-child,#snudge>div:last-child{padding-right:30px}
+
+/* menu bar effects */
+header{transition:box-shadow .25s,background .25s}
+header.scrolled{box-shadow:0 6px 24px rgba(60,50,20,.1)}
+.top-nav a,.pbtn{position:relative}
+.top-nav a::after,.pbtn::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:3px;border-radius:2px;background:var(--y);transform:scaleX(0);transform-origin:center;transition:transform .25s ease}
+.top-nav a:hover::after,.top-nav a.on::after,.pbtn:hover::after,.pbtn.on::after{transform:scaleX(1)}
+.top-nav a:hover,.top-nav a.on{background:none}
+.top-nav a svg,.pbtn svg{transition:transform .2s}
+.top-nav a:hover svg,.pbtn:hover svg:first-child{transform:translateY(-2px)}
+.top-nav a.on{color:var(--ink)}
+.nb{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--y);color:var(--accInk);font-size:11px;font-weight:800;line-height:1}
+.pmenu{position:relative}
+.pbtn{display:flex;align-items:center;gap:6px;padding:9px 11px;border-radius:10px;border:0;background:none;font-weight:800;font-size:15px;color:var(--ink)}
+.pbtn .dn{width:15px;height:15px;transition:transform .2s}
+.pbtn[aria-expanded=true] .dn{transform:rotate(180deg)}
+.pdrop{position:absolute;right:0;top:calc(100% + 8px);width:270px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:8px;display:none;z-index:40}
+.pdrop.on{display:block;animation:up .2s ease}
+.pdrop a,.pdrop button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:12px;border:0;background:none;text-decoration:none;font-weight:700;font-size:15px;text-align:left;min-height:44px;transition:background .15s}
+.pdrop a:hover,.pdrop button:hover{background:var(--yl)}
+.pdrop a span,.pdrop button span{flex:1}
+.pdrop svg{width:19px;height:19px}
+.pd-hd{display:flex;gap:10px;align-items:center;padding:8px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.pd-hd .av{width:40px;height:40px;font-size:18px}.pd-hd small{display:block;color:var(--soft)}
+.pd-login{color:var(--ink)}.pd-login svg{color:var(--y)}
+.tabbar a{position:relative;transition:color .2s}
+.tabbar a:not(.mid)::before{content:"";position:absolute;top:0;left:50%;width:26px;height:3px;border-radius:0 0 3px 3px;background:var(--y);transform:translateX(-50%) scaleX(0);transition:transform .25s}
+.tabbar a.on:not(.mid)::before{transform:translateX(-50%) scaleX(1)}
+.tabbar a.on svg{animation:bump .35s ease}
+@keyframes bump{40%{transform:translateY(-4px) scale(1.12)}}
+.tabbar a.mid svg{transition:transform .2s}.tabbar a.mid:active svg{transform:scale(.9)}
+/* location card */
+.loccard{display:flex;gap:16px;align-items:center;background:var(--card);border:1.5px dashed var(--y);border-radius:22px;padding:18px;margin:-4px 0 20px;animation:up .45s ease both}
+.lc-ic{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:var(--y);color:var(--accInk);flex:none}
+.lc-ic svg{width:26px;height:26px;animation:pinb 1.6s ease-in-out infinite}
+@keyframes pinb{50%{transform:translateY(-4px)}}
+.lc-t{flex:1}.lc-t b{font:800 20px "Baloo 2",sans-serif}.lc-t p{margin:2px 0 0;color:var(--soft)}
+.lc-b{display:flex;gap:8px;flex-wrap:wrap}.lc-b svg{width:18px;height:18px}
+@media(max-width:700px){.loccard{flex-wrap:wrap}.lc-b{width:100%}.lc-b .btn{flex:1}}
+/* boards */
+.arws{display:flex;gap:8px}
+.arw{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink);transition:transform .15s,background .2s,opacity .2s,box-shadow .2s}
+.arw:hover:not(:disabled){background:var(--y);color:var(--accInk);border-color:var(--y);box-shadow:var(--sh)}
+.arw:active:not(:disabled){transform:scale(.92)}
+.arw:disabled{opacity:.35;cursor:default}
+.bwrap{position:relative;margin-bottom:26px}
+.boards2{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent)}
+.boards2::-webkit-scrollbar{display:none}
+.bcard{flex:0 0 190px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:16px;min-height:168px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s;animation:up .45s ease both}
+.bcard::before{content:"";position:absolute;right:-30px;top:-30px;width:100px;height:100px;border-radius:50%;background:var(--bc);opacity:.12;transition:transform .35s}
+.bcard:hover{transform:translateY(-4px);box-shadow:var(--sh);border-color:var(--bc)}
+.bcard:hover::before{transform:scale(1.5)}
+.bbadge{display:grid;place-items:center;min-width:48px;height:48px;padding:0 8px;border-radius:14px;background:var(--bc);color:#fff;font:800 16px "Baloo 2",sans-serif;margin-bottom:6px}
+.bcard b{font-size:16px}.bcard small{color:var(--soft);font-size:13px;line-height:1.3}
+.bfoot{margin-top:auto;display:flex;align-items:center;gap:4px;font-weight:800;font-size:13px;color:var(--ink);padding-top:8px}
+.bfoot svg{width:16px;height:16px;transition:transform .2s}
+.bcard:hover .bfoot svg{transform:translateX(4px)}
+/* card layout with wishlist */
+.card{display:flex;flex-direction:column;gap:6px}
+.card .cvw>a.cvl{display:flex;justify-content:center;width:100%}
+.card>a.cbody{display:flex;flex-direction:column;gap:6px;text-decoration:none;height:auto;flex:1}
+.wl{position:absolute;top:7px;right:7px;width:34px;height:34px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:transform .15s,background .2s,color .2s;z-index:2}
+.wl svg{width:17px;height:17px}
+.wl:hover{transform:scale(1.08)}
+.wl.on,.wlb.on{background:var(--y);color:var(--accInk)}
+.wl.on svg,.wlb.on svg{fill:currentColor}
+.wl.pop,.wlb.pop{animation:pop .4s ease}
+.qv{top:auto;right:auto;left:50%;bottom:10px;transform:translate(-50%,6px)}
+.card:hover .qv,.qv:focus-visible{transform:translate(-50%,0)}
+@media(hover:none){.qv{transform:translate(-50%,0)}}
+.wlb{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:3px 10px;font-weight:800;font-size:12.5px;min-height:28px}
+.wlb svg{width:14px;height:14px}
+/* profile menu list */
+.pmlist{background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px}
+.pmlist a,.pmlist button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:0;border-top:1px solid var(--line);background:none;text-decoration:none;font-weight:800;font-size:15px;text-align:left;min-height:56px;transition:background .15s}
+.pmlist>:first-child{border-top:0}
+.pmlist a:hover,.pmlist button:hover{background:var(--yl)}
+.pmlist span:not(.pmi){flex:1}.pmlist small{display:block;font-weight:600;color:var(--soft);font-size:13px}
+.pmi{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--yl);flex:none}
+.pmi svg{width:19px;height:19px}
+.chv{width:18px;height:18px;color:var(--soft);transition:transform .2s}
+.pmlist a:hover .chv,.pmlist button:hover .chv{transform:translateX(3px)}
+#profBox .prof{flex-wrap:wrap}
+#logout svg{width:18px;height:18px}
+
+/* shop by class */
+.hqf{padding:16px 16px 10px}
+.sbc-h{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:10px}
+.sbc-h b{display:block;font:800 22px "Baloo 2",sans-serif}.sbc-h small{color:var(--soft);font-size:13px}
+.sbc-h a{font-weight:800;white-space:nowrap}
+.sbc{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;scrollbar-width:none}
+.sbc::-webkit-scrollbar{display:none}
+.sbc button{flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;min-width:74px}
+.sbc button span{display:flex;flex-direction:column;align-items:center;justify-content:center;width:66px;height:66px;border-radius:50%;background:var(--yl);border:2px solid var(--line);font:800 24px/1 "Baloo 2",sans-serif;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}
+.sbc button span small{font:700 10px "Nunito Sans",sans-serif;color:var(--soft);margin-bottom:1px}
+.sbc button i{font-style:normal;font-size:12px;font-weight:700;color:var(--soft)}
+.sbc button:hover span{transform:translateY(-3px);border-color:var(--y);box-shadow:var(--sh)}
+.sbc button.mine span{background:var(--y);color:var(--accInk);border-color:var(--y)}
+.sbc button.mine span small{color:var(--accInk);opacity:.8}
+.sbc button.mine i{color:var(--ink);font-weight:800}
+/* own price */
+.pricebox{display:flex;align-items:center;border:2px solid var(--ink);border-radius:12px;background:var(--card);overflow:hidden}
+.pricebox span{padding:0 4px 0 14px;font:800 22px "Baloo 2",sans-serif}
+.pricebox input{border:0;font:800 22px "Baloo 2",sans-serif;min-height:52px;padding-left:4px;background:none}
+.pricebox input:focus{outline:none}.pricebox:focus-within{box-shadow:0 0 0 3px var(--yl)}
+.pchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.pchips button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:700;color:var(--soft);text-align:left;min-height:56px;transition:border-color .2s,transform .15s}
+.pchips button b{font:800 19px "Baloo 2",sans-serif;color:var(--ink)}
+.pchips button:hover{transform:translateY(-2px)}
+.pchips button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}.pchips button.on b{color:var(--bg)}
+.pnote{font-weight:600;font-size:14px}.pnote .warn{color:#c62828;font-weight:800}
+.pk{cursor:default}
+.pkp{display:flex;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:10px;padding:0 6px;background:var(--card);flex:none}
+.pkp span{font-weight:800}
+.pk .pkp input{width:64px;height:38px;border:0;background:none;accent-color:auto;font-weight:800;font-size:16px;padding:0}
+.pk .pkp input:focus{outline:none}.pkp:focus-within{border-color:var(--ink)}
+.pk .pkp input.bad{color:#c62828}
+/* laptop: dock-style menu */
+@media(min-width:861px){
+.top-nav{background:color-mix(in srgb,var(--card) 80%,transparent);border:1.5px solid var(--line);border-radius:99px;padding:4px;gap:0;box-shadow:0 4px 16px rgba(60,50,20,.06)}
+.top-nav a,.pbtn{border-radius:99px;transition:transform .2s cubic-bezier(.3,1.6,.6,1),background .2s}
+.top-nav a:hover,.pbtn:hover{transform:translateY(-2px) scale(1.06)}
+.top-nav a.on,.pbtn.on{background:var(--y);color:var(--accInk)}
+.top-nav a.on::after,.pbtn.on::after{transform:scaleX(0)}
+.top-nav a.on .nb{background:var(--card);color:var(--ink)}
+}
+/* phone: floating notched dock */
+@media(max-width:860px){
+body{padding-bottom:104px}
+.tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px 4px 8px;border:0;border-radius:26px;background:none;backdrop-filter:none;filter:drop-shadow(0 8px 18px rgba(40,30,10,.18))}
+.tabbar::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:26px;background:var(--card);-webkit-mask:radial-gradient(circle 37px at 50% -2px,transparent 36px,#000 37px);mask:radial-gradient(circle 37px at 50% -2px,transparent 36px,#000 37px)}
+.tabbar a{padding:6px 2px 4px}
+.tabbar a.mid{justify-content:flex-end}
+.tabbar a.mid svg{width:56px;height:56px;padding:15px;margin-top:-40px;border:0;box-shadow:0 8px 20px color-mix(in srgb,var(--y) 55%,transparent);transition:transform .25s cubic-bezier(.3,1.6,.6,1)}
+.tabbar a.mid:hover svg,.tabbar a.mid.on svg{transform:translateY(-3px) rotate(90deg)}
+.tabbar a.mid.on svg{animation:none}
+.tabbar a:not(.mid)::before{top:-8px}
+.sticky-buy{bottom:calc(86px + env(safe-area-inset-bottom));left:12px;right:12px;border-radius:18px;border:1.5px solid var(--line);box-shadow:var(--sh)}
+#nudge,#pnudge,#snudge{bottom:calc(96px + env(safe-area-inset-bottom))}
+#toast{bottom:120px}
+}
+.pnote b{font:800 15px "Nunito Sans",sans-serif}
+@media(max-width:860px){.tabbar a:not(.mid)::before{top:auto;bottom:-3px;width:5px;height:5px;border-radius:50%}}

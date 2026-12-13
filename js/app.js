@@ -57,9 +57,12 @@ const helpers=[
 const giv={1:[6,41],2:[9,57],3:[4,23],4:[7,30],5:[5,36],6:[3,18],7:[2,12],8:[4,19],9:[5,15]};helpers.forEach(h=>{h.given=giv[h.id][0];h.love=giv[h.id][1]});
 const donOf={19:1,20:3,21:1,22:8,23:9};base.forEach(b=>{if(donOf[b.id])b.don=donOf[b.id]});
 let loved=load("bw-love",{});
+let wish=load("bw-wish",[]);
+const wOn=id=>wish.includes(id);
 let mine=load("bw-mine",[]),orders=load("bw-orders",[]),reqs=load("bw-reqs",[]),user=load("bw-user",null),prefs=load("bw-prefs",null);
 let books=mine.concat(base);
 const byId=id=>books.find(b=>b.id===id);
+const locKnown=()=>!!prefs&&!prefs.skipA&&!prefs.guest;
 const me=()=>({a:prefs?.a??0,sc:prefs?.sc??-1,c:user?.c||prefs?.c||"10"});
 const hasSch=()=>me().sc>=0;
 const pal=["#4f8ef7","#2bb3a3","#ff7a59","#8b6cf0","#f5b82e","#3fae6a","#ef5a8f","#2a3550"];
@@ -77,13 +80,18 @@ const km=b=>distA(me().a,b.a,b.id);
 const kmTxt=d=>d<10?d.toFixed(1)+" km":Math.round(d)+" km";
 const off=b=>Math.round(100-b.p/b.m*100);
 const priceHtml=b=>b.free?`<b>Free</b>`:`<b>₹${b.p}</b><s>₹${b.m}</s><em>${off(b)}% off</em>`;
-const card=(b,i=0)=>`<div class="card" style="animation-delay:${Math.min(i,10)*45}ms"><a href="#book-${b.id}"><div class="cvw">${cover(b)}<span class="dist"><svg class="i"><use href="#i-pin"/></svg>${kmTxt(km(b))}</span></div><h3>${esc(b.pub)} ${esc(b.t)}</h3><div class="meta">Class ${esc(b.c)} · ${esc(b.b)}</div><div class="tags">${b.sc===me().sc?'<span class="tag k">Your school</span>':""}${b.free&&b.don?`<span class="tag gift">Gift from ${esc(helpers.find(h=>h.id===b.don).n)}</span>`:`<span class="tag">${esc(b.k)}</span>`}</div><div class="price">${priceHtml(b)}</div></a><button class="qv" data-qv="${b.id}" aria-label="Quick view"><svg class="i"><use href="#i-eye"/></svg><span>Quick view</span></button></div>`;
+const card=(b,i=0)=>`<div class="card" style="animation-delay:${Math.min(i,10)*45}ms"><div class="cvw"><a class="cvl" href="#book-${b.id}" tabindex="-1">${cover(b)}</a><span class="dist"><svg class="i"><use href="#i-pin"/></svg>${kmTxt(km(b))}</span><button class="wl ${wOn(b.id)?"on":""}" data-wish="${b.id}" aria-pressed="${wOn(b.id)}" aria-label="Save to wishlist"><svg class="i"><use href="#i-bookmark"/></svg></button><button class="qv" data-qv="${b.id}" aria-label="Quick view"><svg class="i"><use href="#i-eye"/></svg><span>Quick view</span></button></div><a class="cbody" href="#book-${b.id}"><h3>${esc(b.pub)} ${esc(b.t)}</h3><div class="meta">Class ${esc(b.c)} · ${esc(b.b)}</div><div class="tags">${b.sc===me().sc?'<span class="tag k">Your school</span>':""}${b.free&&b.don?`<span class="tag gift">Gift from ${esc(helpers.find(h=>h.id===b.don).n)}</span>`:`<span class="tag">${esc(b.k)}</span>`}</div><div class="price">${priceHtml(b)}</div></a></div>`;
 const hcard=(h,i=0)=>`<div class="mentor" style="animation-delay:${i*50}ms"><div class="hd">${avatar(h)}<div><b>${esc(h.n)}</b><div class="meta">${esc(h.c)} · <a href="#school-${h.sc}">${esc(schools[h.sc].n)}</a></div></div></div><div class="gives">${esc(h.gives)}</div><div class="meta">Helps with ${esc(h.subj)} · ${kmTxt(distA(me().a,schools[h.sc].a,h.id))} away</div>${reqBtn(h)}</div>`;
 const reqBtn=h=>{const r=reqs.find(r=>r.h===h.id);return r?`<button class="btn y" data-req="${h.id}"><svg class="i"><use href="#i-phone"/></svg>${r.ok?"Call or chat":"Request sent"}</button>`:`<button class="btn" data-req="${h.id}"><svg class="i"><use href="#i-phone"/></svg>Request to talk</button>`};
 const opt=(arr,all,idx)=>(all?`<option value="">${all}</option>`:"")+arr.map((v,i)=>`<option value="${idx?i:esc(v)}">${classes.includes(v)&&!idx?"Class "+v:esc(v)}</option>`).join("");
 $("fClass").innerHTML=opt(classes,"All classes");$("fBoard").innerHTML=opt(boards,"All boards");const fillSchSel=()=>{$("fSchool").innerHTML=opt(schools.map(s=>s.n),"All schools",1)};fillSchSel();$("fCond").innerHTML=opt(conds,"Any condition");
 $("sClass").innerHTML=opt(classes);$("sBoard").innerHTML=opt(boards);$("sCond").innerHTML=opt(conds);$("obClass").innerHTML=opt(classes);
-$("homeBoards").innerHTML=boards.map(b=>`<button class="chip" data-board="${esc(b)}">${esc(b)}</button>`).join("");
+const bInfo={"CBSE":["CBSE","Central board, NCERT books"],"ICSE":["ICSE","Council board, Selina and more"],"UP Board":["UP","Uttar Pradesh state board"],"Bihar Board":["BR","Bihar state board"],"MP Board":["MP","Madhya Pradesh state board"],"Rajasthan Board":["RJ","Rajasthan state board"],"Maharashtra Board":["MH","Maharashtra state board"],"NIOS":["NIOS","Open schooling"]};
+$("homeBoards").innerHTML=boards.map((b,i)=>{const n=books.filter(x=>x.b===b).length,[ab,sub]=bInfo[b]||[b.slice(0,3),""];return `<button class="bcard" data-board="${esc(b)}" style="--bc:${pal[i%pal.length]};animation-delay:${i*50}ms"><span class="bbadge">${esc(ab)}</span><b>${esc(b)}</b><small>${esc(sub)}</small><span class="bfoot">${n?n+" books":"Coming soon"}<svg class="i"><use href="#i-chr"/></svg></span></button>`}).join("");
+{const sc=$("homeBoards"),upd=()=>{$("bPrev").disabled=sc.scrollLeft<8;$("bNext").disabled=sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-8};
+  const go=d=>sc.scrollBy({left:d*Math.max(220,sc.clientWidth*.8),behavior:"smooth"});
+  $("bPrev").addEventListener("click",()=>go(-1));$("bNext").addEventListener("click",()=>go(1));
+  sc.addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd);setTimeout(upd,300)}
 const st={school:false,set:false,notes:false,free:false};
 const near=(a,b)=>(b.sc===me().sc)-(a.sc===me().sc)||km(a)-km(b);
 function drawBuy(){
@@ -93,24 +101,25 @@ function drawBuy(){
   $("count").textContent=list.length+" books";
   $("buyGrid").innerHTML=list.length?list.map(card).join(""):`<div class="empty">Nothing here yet. Set Distance to "Anywhere" or clear a filter.</div>`;
 }
-function drawHeader(){applyTheme();const u=me();$("locName").textContent=areas[u.a].n+(u.a===8?"":", Lucknow");$("locSch").textContent=hasSch()?schools[u.sc].n:"Pick your school"}
+function drawHeader(){applyTheme();const u=me();if(!locKnown()){$("locName").textContent="Set location";$("locSch").textContent="Find books near you"}else{$("locName").textContent=areas[u.a].n+(u.a===8?"":", Lucknow");$("locSch").textContent=hasSch()?schools[u.sc].n:"Pick your school"}paintWCount()}
 function drawHome(){
   const u=me(),s=hasSch()?schools[u.sc]:null,schBooks=s?books.filter(b=>b.sc===u.sc):[],schHelp=s?helpers.filter(h=>h.sc===u.sc):[];
   $("heroT").textContent=s?"Your seniors' books, at half the price":"School books from seniors near you";
   $("heroP").textContent=s?`Buy, sell or get free books from ${s.n} and around ${areas[u.a].n}.`:"Buy at half price, sell to juniors, or get books free.";
-  $("heroPillT").textContent=s?`${s.n} · Class ${u.c}`:`${areas[u.a].n} · Pick your school`;
+  $("heroPillT").textContent=s?`${s.n} · Class ${u.c}`:locKnown()?`${areas[u.a].n} · Pick your school`:"Set your location";
+  const lk=locKnown();$("locCard").classList.toggle("hide",lk);$("homeQF").classList.toggle("hide",!lk);$("leaderWrap").classList.toggle("hide",!lk);$("passOn").classList.toggle("hide",!lk);
   $("heroChips").innerHTML=`<a href="#buy" data-go="myclass"><svg class="i"><use href="#i-book"/></svg>Class ${esc(u.c)} books</a><a href="#buy" data-go="free"><svg class="i"><use href="#i-gift"/></svg>Free books</a><a href="#buy" data-go="notes"><svg class="i"><use href="#i-pen"/></svg>Notes</a><a href="#buy" data-go="set"><svg class="i"><use href="#i-layers"/></svg>Full sets</a>`;
   bindGo($("heroChips"));
   $("heroStats").innerHTML=s?`<a href="#buy" data-go="school"><b>${schBooks.filter(b=>!b.free).length}</b> from your school</a><span>·</span><a href="#buy" data-go="free"><b>${books.filter(b=>b.free&&km(b)<=10).length}</b> free nearby</a><span>·</span><a href="#helpers"><b>${schHelp.length}</b> seniors helping</a>`:`<a href="#buy" data-go="all"><b>${books.filter(b=>km(b)<=10).length}</b> books within 10 km</a><span>·</span><a href="#helpers"><b>${helpers.length}</b> seniors giving free</a>`;
   bindGo($("heroStats"));
   const pickBooks=(schBooks.length?schBooks:books).slice().sort(near).slice(0,3);
   $("heroStack").innerHTML=pickBooks.map(cover).join("");$("events").innerHTML=s?eventsHtml(u.sc):"";$("events").classList.toggle("hide",!s);$("hsHeroes").innerHTML=heroesHtml();drawHomeQF();$("passOn").innerHTML=passOnHtml();$("leader").innerHTML=leaderHtml();
-  $("pickSchool").classList.toggle("hide",!!s);$("schLink").classList.toggle("hide",!s);if(s)$("schLink").href="#school-"+u.sc;$("mySchoolRows").classList.toggle("hide",!s);$("mySchoolRows2").classList.toggle("hide",!s);
+  $("pickSchool").classList.toggle("hide",!!s||!locKnown());$("schLink").classList.toggle("hide",!s);if(s)$("schLink").href="#school-"+u.sc;$("mySchoolRows").classList.toggle("hide",!s);$("mySchoolRows2").classList.toggle("hide",!s);
   if(s){$("fromSch").textContent=`From ${s.n}`;$("hsSchool").innerHTML=schBooks.sort(near).map(card).join("")||`<div class="empty">No books from your school yet. Be the first to <a href="#sell">sell one</a>.</div>`;
     $("hsHelp").innerHTML=helpers.slice().sort((a,b)=>(b.sc===u.sc)-(a.sc===u.sc)||distA(u.a,schools[a.sc].a,a.id)-distA(u.a,schools[b.sc].a,b.id)).slice(0,6).map(hcard).join("")}
   $("forClass").textContent=`For Class ${u.c}`;
   $("hsClass").innerHTML=books.filter(b=>b.c===u.c&&!b.notes).sort(near).slice(0,10).map(card).join("")||`<div class="empty">No Class ${esc(u.c)} books nearby yet.</div>`;
-  $("nearT").textContent=s?"Near you, from other schools":"Nearest to you";$("nearN").textContent=s?`Books from students around ${areas[u.a].n}, closest first.`:"Closest books first. Pick up yourself or get them delivered.";$("hsNear").innerHTML=books.filter(b=>!s||b.sc!==u.sc).sort((a,b)=>km(a)-km(b)).slice(0,10).map(card).join("")||`<div class="empty">No other books nearby yet.</div>`;
+  $("nearT").textContent=s?"Near you, from other schools":"Nearest to you";$("nearN").textContent=!locKnown()?"Set your location for exact distances. Showing books around Lucknow.":s?`Books from students around ${areas[u.a].n}, closest first.`:"Closest books first. Pick up yourself or get them delivered.";$("hsNear").innerHTML=books.filter(b=>!s||b.sc!==u.sc).sort((a,b)=>km(a)-km(b)).slice(0,10).map(card).join("")||`<div class="empty">No other books nearby yet.</div>`;
   $("hsNotes").innerHTML=books.filter(b=>b.notes).sort(near).map(card).join("");
 }
 function drawHelpers(){const u=me(),first=$("hSchool").getAttribute("aria-pressed")==="true";
@@ -133,7 +142,7 @@ function drawBook(id){
   <div class="pd"><div><div class="shot">${cover(b)}</div><div class="thumbs"><span>Cover</span><span>Back</span><span>Inside</span><span>Index</span></div><p class="note" style="text-align:center;margin-top:8px">Demo cover. Real listings show the seller's photos.</p></div>
   <div><div class="meta">${esc(b.s)} · Class ${esc(b.c)} · ${esc(b.b)}</div><h1>${esc(b.pub)} ${esc(b.t)}</h1>
   <div class="price">${priceHtml(b)}</div>
-  <div class="facts">${yourSchool?'<span class="tag k">From your school</span>':""}<span class="tag">${kmTxt(km(b))} away</span>${b.set?'<span class="tag">Full set</span>':""}${b.notes?'<span class="tag">Notes</span>':""}<span class="tag">Pickup or delivery</span></div>
+  <div class="facts"><button class="wlb ${wOn(b.id)?"on":""}" data-wish="${b.id}" aria-pressed="${wOn(b.id)}"><svg class="i"><use href="#i-bookmark"/></svg><span>${wOn(b.id)?"Saved":"Save"}</span></button>${yourSchool?'<span class="tag k">From your school</span>':""}<span class="tag">${kmTxt(km(b))} away</span>${b.set?'<span class="tag">Full set</span>':""}${b.notes?'<span class="tag">Notes</span>':""}<span class="tag">Pickup or delivery</span></div>
   <div class="acts"><button class="btn" data-buy="${b.id}">${b.free?"Get it free":"Buy now"}</button><button class="btn alt" data-chat="${b.id}"><svg class="i"><use href="#i-chat"/></svg>Ask seller</button></div>
   <div class="box"><h3>Condition report <span class="grade">${esc(b.k)}</span></h3><dl style="margin:0">${condRows(b)}</dl></div>
   ${giftBox(b)}<div class="box"><h3>Seller</h3><div class="seller"><div class="av">${b.mine?esc((user?.n||"Y")[0]):"S"}</div><div><b>${b.mine?"You":"Class "+Math.min(+b.c+1,12)+" student"}</b><div class="meta"><a href="#school-${b.sc}">${esc(schools[b.sc].n)}</a> (${schools[b.sc].t==="Govt"?"Government":"Private"}) · ${esc(areas[b.a].n)}</div></div></div><p class="note" style="margin-top:10px">Name and number stay hidden. Chat stays inside Bukway.</p></div>
@@ -169,16 +178,6 @@ function drawOrders(){
   const steps=["Parent approval","Confirmed","Picked up","Delivered"];
   const rq=reqs.map(r=>{const h=helpers.find(x=>x.id===r.h);return `<div class="order"><div class="top">${avatar(h)}<div><b>Talk request to ${esc(h.n)}</b><div class="meta">${r.ok?"Accepted · call through your Bukway masked number":"Waiting for "+esc(h.n)+" to accept"}</div></div><button class="chip" data-req="${h.id}">${r.ok?"Call or chat":"View"}</button></div></div>`}).join("");
   $("orderList").innerHTML=(orders.length||reqs.length)?orders.map(o=>{const b=byId(o.b)||{id:0,t:"Book",pub:"",c:"",b:"",notes:0};const s=o.way==="Doorstep delivery"?steps:["Parent approval","Confirmed","Ready for pickup","Collected"];return `<div class="order"><div class="top">${cover(b)}<div><b>${esc(b.pub)} ${esc(b.t)}</b><div class="meta">${esc(o.way)} · ${esc(o.pay)} · ₹${o.tot}</div></div></div><div class="track">${s.map((t,i)=>`<span class="${i<=o.step?"on":""}">${t}</span>`).join("")}</div>${o.step<3?`<button class="chip" style="margin-top:10px" data-adv="${o.id}">Demo: next step</button>`:""}${o.don?`<div style="margin-top:10px">${loveBtn(o.don,"Thank "+helpers.find(h=>h.id===o.don).n.split(" ")[0])}</div>`:""}</div>`}).join("")+rq:`<div class="empty">No orders yet. <a href="#buy">Find a book near you</a>.</div>`;
-}
-function drawProfile(){
-  const el=$("profBox");
-  if(!user){el.innerHTML=gateHtml("Browse freely, log in when you need to","You only need to log in to buy, sell or talk to a senior.");return}
-  const u=me();
-  el.innerHTML=`<div class="prof"><div class="av">${esc(user.n[0].toUpperCase())}</div><div><h2 style="margin:0">${esc(user.n)}</h2><div class="meta">${user.role==="parent"?"Parent":"Class "+esc(user.c)+" student"} · +91 ${esc(user.ph)}</div></div></div>
-  <div class="box kv"><div><span>School</span><b>${hasSch()?esc(schools[u.sc].n):"Not picked"}</b></div><div><span>Area</span><b>${esc(areas[u.a].n)}</b></div><div><span>Class</span><b>${esc(u.c)}</b></div>${user.u18?`<div><span>Parent's number</span><b>+91 ${esc(user.par)}</b></div>`:""}</div>
-  ${impactHtml()}<div class="box"><h3>My listings</h3>${mine.length?mine.map(b=>`<div class="mine">${cover(b)}<div><a href="#book-${b.id}"><b>${esc(b.pub)} ${esc(b.t)}</b></a><div class="meta">${b.free?"Free":"₹"+b.p} · Class ${esc(b.c)}</div></div><button data-del="${b.id}">Remove</button></div>`).join(""):`<p class="note">No listings yet. <a href="#sell">Sell a book</a></p>`}</div>
-  <button class="btn alt wide" id="logout">Log out</button>`;
-  $("logout").addEventListener("click",()=>{user=null;save("bw-user",null);route()});
 }
 const setTog=(id,key,v)=>{st[key]=v;$(id).setAttribute("aria-pressed",v)};
 [["tSchool","school"],["tSet","set"],["tNotes","notes"],["tFree","free"]].forEach(([id,key])=>$(id).addEventListener("click",()=>{if(key==="school"&&!hasSch()){openOb(2);return}setTog(id,key,!st[key]);drawBuy()}));
@@ -284,6 +283,7 @@ function openReq(hid){const h=helpers.find(x=>x.id===hid);
     $("rSee").addEventListener("click",()=>modal.classList.remove("on"))},"Log in to contact a senior")}
 const refresh=()=>{const h=location.hash.slice(1).split("-")[0];if(h==="helpers")drawHelpers();if(h==="orders")drawOrders();if(h==="home"||!h)drawHome();if(h==="book")drawBook(+location.hash.split("-")[1])};
 document.addEventListener("click",e=>{const t=e.target;
+  const wb=t.closest("[data-wish]");if(wb){e.preventDefault();toggleWish(+wb.dataset.wish,wb);return}
   const ps=t.closest("[data-pass]");if(ps){$("pnudge").classList.remove("on");passSheet(ps.dataset.pass);return}
   const lv=t.closest("[data-love]");if(lv){toggleLove(+lv.dataset.love,lv);return}
   const nt=t.closest("[data-note]");if(nt){$("tyMsg").textContent=`Your note "${nt.dataset.note}" was sent.`;return}
@@ -296,13 +296,24 @@ document.addEventListener("click",e=>{const t=e.target;
   const d=t.closest("[data-del]");if(d){const id=+d.dataset.del;mine=mine.filter(b=>b.id!==id);books=books.filter(b=>b.id!==id);save("bw-mine",mine);drawProfile()}});
 const rate={"Like new":.5,"Good":.42,"Usable":.3};
 const sugP=()=>Math.max(10,Math.round((+$("sMrp").value||0)*rate[$("sCond").value]/10)*10);
-const sellPrev=()=>{$("sellPrev").innerHTML=cover({id:mine.length+7,t:$("sTitle").value||"Your book",pub:$("sPub").value||"Author",c:$("sClass").value,b:$("sBoard").value,notes:0});$("sug").innerHTML=$("sFree").checked?"You're giving this book away <b>free</b>":`Suggested price: <b>₹${$("sMrp").value?sugP():0}</b> (${Math.round(rate[$("sCond").value]*100)}% of MRP)`};
+let priceTouched=false;
+const sellPrev=()=>{$("sellPrev").innerHTML=cover({id:mine.length+7,t:$("sTitle").value||"Your book",pub:$("sPub").value||"Author",c:$("sClass").value,b:$("sBoard").value,notes:0});
+  const free=$("sFree").checked,m=+$("sMrp").value||0,sp=$("sPrice");sp.closest(".full").classList.toggle("hide",free);
+  if(free){$("sug").innerHTML="You're giving this book away <b>free</b>";return}
+  if(!m){$("sug").innerHTML="Enter the printed price (MRP) to see a suggested price.";return}
+  const s=sugP(),quick=Math.max(10,Math.round(s*.8/10)*10),high=Math.min(m,Math.round(s*1.2/10)*10);
+  if(!priceTouched)sp.value=s;
+  const p=+sp.value||0,offp=m?Math.round(100-p/m*100):0;
+  $("sug").innerHTML=`<div class="pchips"><button type="button" data-pr="${quick}" class="${p===quick?"on":""}">Quick sale<b>₹${quick}</b></button><button type="button" data-pr="${s}" class="${p===s?"on":""}">Suggested<b>₹${s}</b></button><button type="button" data-pr="${high}" class="${p===high?"on":""}">Higher<b>₹${high}</b></button></div><div class="pnote">${p>m?`<span class="warn">Your price is more than the MRP (₹${m}). Buyers won't pay more than a new book.</span>`:p?`Juniors save <b>₹${m-p}</b> (${offp}% off). ${p<=s?"Books at or below the suggested price sell faster.":"Higher prices can take longer to sell."}`:"Type your own price, or tap one above."}</div>`};
+$("sPrice").addEventListener("input",()=>{priceTouched=true;sellPrev()});
+$("sug").addEventListener("click",e=>{const b=e.target.closest("[data-pr]");if(!b)return;$("sPrice").value=b.dataset.pr;priceTouched=true;sellPrev()});
 ["sTitle","sPub","sClass","sBoard","sMrp","sCond","sFree"].forEach(id=>$(id).addEventListener("input",sellPrev));
 $("find").addEventListener("click",()=>{const f=catalog[$("sIsbn").value.replace(/\D/g,"")],ok=$("ok");if(f){$("sTitle").value=f.t;$("sPub").value=f.pub;$("sSub").value=f.s;$("sMrp").value=f.m;ok.style.display="none"}else{ok.style.display="block";ok.textContent="Not in the demo list. Type the details yourself."}sellPrev()});
 $("sellForm").addEventListener("submit",e=>{e.preventDefault();
+  {const f=$("sFree").checked,mm=+$("sMrp").value||0,pp=+$("sPrice").value||0;if(!f&&(pp<1||pp>mm)){const ok=$("ok");ok.style.display="block";ok.textContent=pp<1?"Please set your selling price.":`Your price can't be more than the MRP (₹${mm}).`;$("sPrice").focus();return}}
   requireLogin(()=>{const free=$("sFree").checked,m=+$("sMrp").value||1,u=me();
-    const b={id:Date.now(),t:$("sTitle").value,pub:$("sPub").value||"",s:$("sSub").value||"General",c:$("sClass").value,b:$("sBoard").value,sc:hasSch()?u.sc:0,a:hasSch()?schools[u.sc].a:u.a,k:$("sCond").value,m,p:free?0:sugP(),set:0,notes:0,w:$("sWrite").value,ed:new Date().getFullYear(),free:free?1:0,mine:1};
-    mine.unshift(b);books.unshift(b);save("bw-mine",mine);$("sellForm").reset();$("sClass").value=me().c;sellPrev();location.hash="book-"+b.id;setTimeout(()=>shareCard({n:1,free,saved:b.m-b.p,c:b.c}),250)},"Log in to list your book")});
+    const b={id:Date.now(),t:$("sTitle").value,pub:$("sPub").value||"",s:$("sSub").value||"General",c:$("sClass").value,b:$("sBoard").value,sc:hasSch()?u.sc:0,a:hasSch()?schools[u.sc].a:u.a,k:$("sCond").value,m,p:free?0:Math.round(+$("sPrice").value)||sugP(),set:0,notes:0,w:$("sWrite").value,ed:new Date().getFullYear(),free:free?1:0,mine:1};
+    mine.unshift(b);books.unshift(b);save("bw-mine",mine);$("sellForm").reset();priceTouched=false;$("ok").style.display="none";$("sClass").value=me().c;sellPrev();location.hash="book-"+b.id;setTimeout(()=>shareCard({n:1,free,saved:b.m-b.p,c:b.c}),250)},"Log in to list your book")});
 const root=document.documentElement;
 function applyTheme(){const u=me(),P=["--y","--accInk","--yl","--bg","--btn","--btnInk","--line"];
   if(hasSch()){const c=schools[u.sc].col;root.style.setProperty("--y",c);root.style.setProperty("--accInk","#fff");root.style.setProperty("--yl",`color-mix(in srgb,${c} 10%,var(--card))`);root.style.setProperty("--bg",`light-dark(color-mix(in srgb,${c} 3%,#fff),#131214)`);root.style.setProperty("--btn",c);root.style.setProperty("--btnInk","#fff");root.style.setProperty("--line",`light-dark(color-mix(in srgb,${c} 13%,#fff),#33303a)`)}
@@ -351,22 +362,25 @@ function leaderHtml(){const u=me(),order=schools.map((x,i)=>i).filter(i=>!school
   if(hasSch()){const r=order.indexOf(u.sc);head=`<p style="margin:0 0 10px;font-weight:700">${r===0?`${esc(schools[u.sc].n)} is number 1! Keep passing books on to stay on top.`:`${esc(schools[u.sc].n)} is number ${r+1}. Pass on ${passed(order[r-1])-passed(u.sc)+1} more books to beat ${esc(schools[order[r-1]].n)}!`}</p>`}
   return head+top.map(i=>`<a class="lb-row ${i===u.sc?"me":""}" href="#school-${i}"><span class="rk">${order.indexOf(i)+1}</span><div class="lb-n"><b>${esc(schools[i].n)}</b><div class="lb-bar"><i style="width:${Math.round(passed(i)/max*100)}%;background:${schools[i].col}"></i></div></div><b>${passed(i)}</b></a>`).join("")+`<button class="btn wide" data-pass="gift" style="margin-top:12px">${heartSvg}Add your books for ${hasSch()?"your school":"your area"}</button>`}
 function passSheet(mode){
-  requireLogin(()=>{let m=mode==="gift"?"gift":"sell",pc=prevC(),cond="Good";const bd=myBoard();let list=setFor(bd,pc),on=list.map(()=>true);
-    const paint=()=>{const r=rate[cond],chosen=list.filter((x,i)=>on[i]),saved=chosen.reduce((a,x)=>a+(m==="gift"?x.m:x.m-Math.max(10,Math.round(x.m*r/10)*10)),0);
-      $("pkList").innerHTML=list.map((x,i)=>`<label class="pk">${cover(x)}<div><b>${esc(x.pub)} ${esc(x.t)}</b><div class="meta">MRP ₹${x.m}</div></div><b>${m==="gift"?"Free":"₹"+Math.max(10,Math.round(x.m*r/10)*10)}</b><input type="checkbox" data-pk="${i}" ${on[i]?"checked":""}></label>`).join("");
-      $("pkSum").innerHTML=`${chosen.length} books · juniors save <b>₹${saved}</b>`;$("pkGo").textContent=m==="gift"?`Gift ${chosen.length} books to juniors`:`List ${chosen.length} books for juniors`;$("pkGo").disabled=!chosen.length};
+  requireLogin(()=>{let m=mode==="gift"?"gift":"sell",pc=prevC(),cond="Good";const bd=myBoard();let list=setFor(bd,pc),on=list.map(()=>true),pr={};const sp=x=>Math.max(10,Math.round(x.m*rate[cond]/10)*10),pOf=(x,i)=>pr[i]??sp(x);
+    const sum=()=>{const chosen=list.filter((x,i)=>on[i]),saved=list.reduce((a,x,i)=>a+(on[i]?(m==="gift"?x.m:x.m-Math.min(x.m,pOf(x,i))):0),0);$("pkSum").innerHTML=`${chosen.length} books · juniors save <b>₹${saved}</b>${m==="sell"?" · tap a price to change it":""}`;return chosen};
+    const paint=()=>{
+      $("pkList").innerHTML=list.map((x,i)=>`<div class="pk"><input type="checkbox" data-pk="${i}" ${on[i]?"checked":""} aria-label="Include ${esc(x.t)}">${cover(x)}<div><b>${esc(x.pub)} ${esc(x.t)}</b><div class="meta">MRP ₹${x.m}${m==="sell"?` · suggested ₹${sp(x)}`:""}</div></div>${m==="gift"?"<b>Free</b>":`<label class="pkp"><span>₹</span><input type="number" min="1" max="${x.m}" value="${pOf(x,i)}" data-pp="${i}" aria-label="Your price for ${esc(x.t)}"></label>`}</div>`).join("");
+      const chosen=sum();$("pkGo").textContent=m==="gift"?`Gift ${chosen.length} books to juniors`:`List ${chosen.length} books for juniors`;$("pkGo").disabled=!chosen.length};
     openM(`<h2 id="mTitle">Pass on your old books</h2><p class="note" style="margin-bottom:12px">We filled in the usual ${esc(bd)} books. Untick what you don't have.</p>
       <div class="grid2" style="margin-bottom:10px"><div><label class="f" for="pkC">Class</label><select id="pkC">${opt(classes)}</select></div><div><label class="f" for="pkK">Condition</label><select id="pkK">${opt(conds)}</select></div></div>
-      <div class="seg2"><button id="pmS" aria-pressed="${m==="sell"}">Sell at half price</button><button id="pmG" aria-pressed="${m==="gift"}">${heartSvg}Gift free</button></div>
+      <div class="seg2"><button id="pmS" aria-pressed="${m==="sell"}">Sell at your price</button><button id="pmG" aria-pressed="${m==="gift"}">${heartSvg}Gift free</button></div>
       <div id="pkList" style="margin:10px 0"></div><div class="sugp" id="pkSum" style="margin-bottom:10px"></div><button class="btn wide" id="pkGo"></button>`);
     $("pkC").value=pc;$("pkK").value=cond;
-    $("pkC").addEventListener("change",e=>{pc=e.target.value;list=setFor(bd,pc);on=list.map(()=>true);paint()});
-    $("pkK").addEventListener("change",e=>{cond=e.target.value;paint()});
+    $("pkC").addEventListener("change",e=>{pc=e.target.value;list=setFor(bd,pc);on=list.map(()=>true);pr={};paint()});
+    $("pkK").addEventListener("change",e=>{cond=e.target.value;pr={};paint()});
     const setM=x=>{m=x;$("pmS").setAttribute("aria-pressed",x==="sell");$("pmG").setAttribute("aria-pressed",x==="gift");paint()};
     $("pmS").addEventListener("click",()=>setM("sell"));$("pmG").addEventListener("click",()=>setM("gift"));
     $("pkList").addEventListener("change",e=>{const c=e.target.closest("[data-pk]");if(c){on[+c.dataset.pk]=c.checked;paint()}});
+    $("pkList").addEventListener("input",e=>{const p=e.target.closest("[data-pp]");if(!p)return;const i=+p.dataset.pp,x=list[i];let v=Math.round(+p.value)||0;pr[i]=v;p.classList.toggle("bad",v<1||v>x.m);sum()});
     $("pkGo").addEventListener("click",()=>{const r=rate[cond],u=me(),first=!mine.length;let saved=0,n=0;
-      list.forEach((x,i)=>{if(!on[i])return;const p=m==="gift"?0:Math.max(10,Math.round(x.m*r/10)*10);saved+=x.m-p;n++;
+      if(m==="sell"&&list.some((x,i)=>on[i]&&(pOf(x,i)<1||pOf(x,i)>x.m))){toast("Fix the prices marked in red (between ₹1 and the MRP)");return}
+      list.forEach((x,i)=>{if(!on[i])return;const p=m==="gift"?0:pOf(x,i);saved+=x.m-p;n++;
         const b={id:Date.now()+i,t:x.t,pub:x.pub,s:x.s,c:pc,b:bd,sc:hasSch()?u.sc:0,a:hasSch()?schools[u.sc].a:u.a,k:cond,m:x.m,p,set:0,notes:0,w:"Some pencil marks",ed:new Date().getFullYear()-1,free:m==="gift"?1:0,mine:1};mine.unshift(b);books.unshift(b)});
       save("bw-mine",mine);refresh();shareCard({n,free:m==="gift",saved,c:pc});if(first)setTimeout(()=>toast("Badge earned: First Book Passed"),900)});
     paint()},"Log in to pass on your books")}
@@ -406,25 +420,45 @@ function showSchNudge(){if(snShown||hasSch()||!prefs)return;if(popOpen()){setTim
 setTimeout(showSchNudge,9000);
 $("snGo").addEventListener("click",()=>{$("snudge").classList.remove("on");openOb(prefs&&prefs.a!=null&&!prefs.skipA?2:1)});
 $("snLater").addEventListener("click",()=>$("snudge").classList.remove("on"));
-let hqf={};
-function drawHomeQF(){if(!hqf.manual&&hqf.c===undefined)hqf=initQF();$("homeQF").innerHTML=`<div class="hqf-top"><svg class="i"><use href="#i-search"/></svg><span>Find your books in 3 taps</span></div>`+qfBody(hqf)}
-$("homeQF").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
-  if(t.dataset.qc!==undefined){hqf.c=t.dataset.qc;drawHomeQF();return}
-  if(t.dataset.qb!==undefined){hqf.b=t.dataset.qb;drawHomeQF();return}
-  if(t.hasAttribute("data-qchange")){hqf={manual:1};drawHomeQF();return}
-  if(t.hasAttribute("data-qback")){hqf.manual=1;delete hqf.auto;if(hqf.b!==undefined)delete hqf.b;else delete hqf.c;drawHomeQF();return}
-  if(t.dataset.qn){const c=hqf.c,bd=hqf.b;hqf={};applyQF(c,bd,t.dataset.qn);setTimeout(drawHomeQF,50)}});
+function drawHomeQF(){const u=me(),bd=hasSch()?schools[u.sc].b:"";
+  $("homeQF").innerHTML=`<div class="sbc-h"><div><b>Shop by class</b><small>${bd?esc(bd)+" books from your area":"Tap a class to see books near you"}</small></div><a href="#buy" data-go="all">All books</a></div><div class="sbc">${classes.map(c=>{const n=books.filter(x=>x.c===c&&(!bd||x.b===bd)).length;return `<button data-sbc="${c}" class="${c===u.c?"mine":""}"><span><small>Class</small>${c}</span><i>${c===u.c?"Your class":n?n+(n===1?" book":" books"):"Soon"}</i></button>`}).join("")}</div>`;bindGo($("homeQF"));setTimeout(()=>{const sc=$("homeQF").querySelector(".sbc"),mi=sc&&sc.querySelector(".mine");if(mi)sc.scrollLeft=Math.max(0,mi.offsetLeft-sc.offsetLeft-90)},60)}
+$("homeQF").addEventListener("click",e=>{const t=e.target.closest("[data-sbc]");if(!t)return;applyQF(t.dataset.sbc,hasSch()?schools[me().sc].b:"","all")});
 document.addEventListener("click",e=>{const c=e.target.closest(".pclose");if(c)c.parentElement.classList.remove("on")});
-const screens=["home","buy","sell","helpers","orders","profile","book","checkout","school"];
+function paintWCount(){document.querySelectorAll("[data-wcount]").forEach(e=>{e.textContent=wish.length;e.classList.toggle("hide",!wish.length)})}
+function toggleWish(id,btn){const on=!wOn(id);wish=on?[id,...wish]:wish.filter(x=>x!==id);save("bw-wish",wish);
+  document.querySelectorAll(`[data-wish="${id}"]`).forEach(b=>{b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);const sp=b.querySelector("span");if(sp)sp.textContent=on?"Saved":"Save"});
+  if(on){btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop")}
+  paintWCount();toast(on?"Saved to your wishlist":"Removed from wishlist");if(location.hash==="#wishlist")drawWish()}
+function drawWish(){const list=wish.map(byId).filter(Boolean);$("wishGrid").innerHTML=list.length?list.map(card).join(""):`<div class="empty"><svg class="i" style="width:34px;height:34px"><use href="#i-bookmark"/></svg><p>No saved books yet.</p><a class="btn" href="#buy">Find books</a></div>`}
+const pdItems=()=>[["#profile","My profile","i-user"],["#orders","Track orders","i-truck",orders.length],["#wishlist","Wishlist","i-bookmark",wish.length],["#sell","Sell or gift a book","i-plus"],["#helpers","Seniors helping free","i-heart"]];
+function paintPD(){$("pDrop").innerHTML=`<div class="pd-hd">${user?`<div class="av">${esc(user.n[0].toUpperCase())}</div><div><b>${esc(user.n)}</b><small>+91 ${esc(user.ph)}</small></div>`:`<div class="av"><svg class="i"><use href="#i-user"/></svg></div><div><b>Hello!</b><small>Log in to buy and sell</small></div>`}</div>`+pdItems().map(([h,t,ic,n])=>`<a href="${h}" role="menuitem"><svg class="i"><use href="#${ic}"/></svg><span>${t}</span>${n?`<b class="nb">${n}</b>`:""}</a>`).join("")+`<button data-pd="loc" role="menuitem"><svg class="i"><use href="#i-pin"/></svg><span>Change location or school</span></button>`+(user?`<button data-pd="out" role="menuitem"><svg class="i"><use href="#i-out"/></svg><span>Log out</span></button>`:`<button data-pd="in" class="pd-login" role="menuitem"><svg class="i"><use href="#i-user"/></svg><span>Log in</span></button>`)}
+function closePD(){$("pDrop").classList.remove("on");$("pBtn").setAttribute("aria-expanded","false")}
+$("pBtn").addEventListener("click",e=>{e.stopPropagation();const on=!$("pDrop").classList.contains("on");if(on)paintPD();$("pDrop").classList.toggle("on",on);$("pBtn").setAttribute("aria-expanded",on)});
+document.addEventListener("click",e=>{if(!e.target.closest(".pmenu"))closePD()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePD()});
+$("pDrop").addEventListener("click",e=>{const b=e.target.closest("[data-pd]");if(!b){if(e.target.closest("a"))closePD();return}closePD();const k=b.dataset.pd;
+  if(k==="loc")openOb(locKnown()?2:1);if(k==="out"){user=null;save("bw-user",null);toast("Logged out");route()}if(k==="in")requireLogin(()=>{toast("Welcome, "+user.n.split(" ")[0]);route()},"Log in")});
+function drawProfile(){const el=$("profBox"),u=me();
+  const head=user?`<div class="prof"><div class="av">${esc(user.n[0].toUpperCase())}</div><div><h2 style="margin:0">${esc(user.n)}</h2><div class="meta">${user.role==="parent"?"Parent":"Class "+esc(user.c)+" student"} · +91 ${esc(user.ph)}</div></div></div>`:`<div class="prof"><div class="av"><svg class="i"><use href="#i-user"/></svg></div><div><h2 style="margin:0">Hello!</h2><div class="meta">Browse freely. Log in only to buy, sell or talk to a senior.</div></div><button class="btn" data-login style="margin-left:auto">Log in</button></div>`;
+  const menu=`<div class="pmlist">${pdItems().slice(1).map(([h,t,ic,n])=>`<a href="${h}"><span class="pmi"><svg class="i"><use href="#${ic}"/></svg></span><span>${t}</span>${n?`<b class="nb">${n}</b>`:""}<svg class="i chv"><use href="#i-chr"/></svg></a>`).join("")}<button data-pm="loc"><span class="pmi"><svg class="i"><use href="#i-pin"/></svg></span><span>Change location or school<small>${locKnown()?esc(areas[u.a].n)+(hasSch()?" · "+esc(schools[u.sc].n):""):"Not set yet"}</small></span><svg class="i chv"><use href="#i-chr"/></svg></button><button data-pm="theme"><span class="pmi"><svg class="i"><use href="#i-moon"/></svg></span><span>Dark mode<small>${isDark()?"On":"Off"}</small></span><svg class="i chv"><use href="#i-chr"/></svg></button></div>`;
+  let rest="";
+  if(user)rest=`<div class="box kv"><div><span>School</span><b>${hasSch()?esc(schools[u.sc].n):"Not picked"}</b></div><div><span>Area</span><b>${locKnown()?esc(areas[u.a].n):"Not set"}</b></div><div><span>Class</span><b>${esc(u.c)}</b></div>${user.u18?`<div><span>Parent's number</span><b>+91 ${esc(user.par)}</b></div>`:""}</div>
+  ${impactHtml()}<div class="box"><h3>My listings</h3>${mine.length?mine.map(b=>`<div class="mine">${cover(b)}<div><a href="#book-${b.id}"><b>${esc(b.pub)} ${esc(b.t)}</b></a><div class="meta">${b.free?"Free":"₹"+b.p} · Class ${esc(b.c)}</div></div><button data-del="${b.id}">Remove</button></div>`).join(""):`<p class="note">No listings yet. <a href="#sell">Sell a book</a></p>`}</div>
+  <button class="btn alt wide" id="logout"><svg class="i"><use href="#i-out"/></svg>Log out</button>`;
+  el.innerHTML=head+menu+rest;
+  el.querySelectorAll("[data-pm]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.pm==="loc")openOb(locKnown()?2:1);else{$("themeBtn").click();drawProfile()}}));
+  if($("logout"))$("logout").addEventListener("click",()=>{user=null;save("bw-user",null);toast("Logged out");route()})}
+addEventListener("scroll",()=>document.querySelector("header").classList.toggle("scrolled",scrollY>8),{passive:true});
+const screens=["home","buy","sell","helpers","orders","profile","book","checkout","school","wishlist"];
 function route(){
-  if(!prefs){openOb(1);return}
+  if(!prefs){prefs={a:0,sc:-1,c:"10",skipA:true,guest:true};save("bw-prefs",prefs)}
   const [name,arg]=location.hash.slice(1).split("-"),s=screens.includes(name)?name:"home";
   drawHeader();
-  if(s==="book")drawBook(+arg);if(s==="checkout")drawCheckout(+arg);if(s==="orders")drawOrders();if(s==="profile")drawProfile();if(s==="buy")drawBuy();if(s==="home")drawHome();if(s==="helpers")drawHelpers();if(s==="school")drawSchool(+arg);
+  if(s==="book")drawBook(+arg);if(s==="checkout")drawCheckout(+arg);if(s==="orders")drawOrders();if(s==="profile")drawProfile();if(s==="buy")drawBuy();if(s==="home")drawHome();if(s==="helpers")drawHelpers();if(s==="school")drawSchool(+arg);if(s==="wishlist")drawWish();
   if(s==="sell"){$("sellIntro").textContent=hasSch()?`List in under a minute. Juniors at ${schools[me().sc].n} see it first.`:"List in under a minute. Students near you see it first.";$("sBoard").value=hasSch()?schools[me().sc].b:"CBSE"}
   screens.forEach(n=>$("s-"+n).classList.toggle("on",n===s));
-  const tab=s==="book"||s==="checkout"?"buy":s==="school"?"home":s;
-  document.querySelectorAll("#topNav a,#tabbar a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+tab));
+  const tab=s==="book"||s==="checkout"?"buy":s==="school"?"home":s==="orders"?"profile":s;
+  document.querySelectorAll("#topNav a,#tabbar a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+tab));$("pBtn").classList.toggle("on",tab==="profile");closePD();
   $("tabbar").classList.toggle("hide",s==="checkout");
   try{window.scrollTo(0,0)}catch(e){}
 }
@@ -482,6 +516,8 @@ $("locSkip").addEventListener("click",()=>{const sk=draft.a===null;if(sk)draft.a
 $("obBack").addEventListener("click",()=>step(1));
 $("locBtn").addEventListener("click",()=>openOb(1));
 $("pickBtn").addEventListener("click",()=>openOb(prefs?2:1));
-$("heroPill").addEventListener("click",()=>openOb(hasSch()||!prefs?.skipA?2:1));
+$("heroPill").addEventListener("click",()=>openOb(locKnown()?2:1));
+$("lcPick").addEventListener("click",()=>openOb(1));
+$("lcGps").addEventListener("click",()=>{openOb(1);$("gps").click()});
 $("sClass").value=me().c;sellPrev();route();
 }

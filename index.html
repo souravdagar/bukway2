@@ -32,6 +32,10 @@
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+  <symbol id="i-chl" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chr" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
@@ -86,8 +90,9 @@
     <a href="#buy"><svg class="i"><use href="#i-bag"/></svg>Buy</a>
     <a href="#sell"><svg class="i"><use href="#i-plus"/></svg>Sell</a>
     <a href="#helpers"><svg class="i"><use href="#i-heart"/></svg>Seniors</a>
-    <a href="#orders"><svg class="i"><use href="#i-truck"/></svg>Orders</a>
-    <a href="#profile"><svg class="i"><use href="#i-user"/></svg>Me</a>
+    <a href="#wishlist"><svg class="i"><use href="#i-bookmark"/></svg>Wishlist<b class="nb hide" data-wcount></b></a>
+    <div class="pmenu"><button class="pbtn" id="pBtn" aria-haspopup="true" aria-expanded="false"><svg class="i"><use href="#i-user"/></svg>Profile<svg class="i dn"><use href="#i-down"/></svg></button>
+      <div class="pdrop" id="pDrop" role="menu"></div></div>
   </nav>
   <button class="loc" id="locBtn" aria-label="Change location or school"><svg class="i"><use href="#i-pin"/></svg><div><span id="locName"></span><small id="locSch"></small></div></button>
   <button class="tbtn" id="themeBtn" aria-label="Switch dark or light mode"><svg class="i"><use href="#i-moon"/></svg></button>
@@ -96,8 +101,8 @@
   <a href="#home"><svg class="i"><use href="#i-home"/></svg>Home</a>
   <a href="#buy"><svg class="i"><use href="#i-bag"/></svg>Buy</a>
   <a href="#sell" class="mid"><svg class="i"><use href="#i-plus"/></svg>Sell</a>
-  <a href="#helpers"><svg class="i"><use href="#i-heart"/></svg>Seniors</a>
-  <a href="#profile"><svg class="i"><use href="#i-user"/></svg>Me</a>
+  <a href="#wishlist"><svg class="i"><use href="#i-bookmark"/></svg>Wishlist</a>
+  <a href="#profile"><svg class="i"><use href="#i-user"/></svg>Profile</a>
 </nav>
 
 <main class="wrap">
@@ -116,6 +121,7 @@
   </div>
   <div class="events hide" id="events"></div>
   <div class="pass" id="passOn"></div>
+  <div class="loccard hide" id="locCard"><div class="lc-ic"><svg class="i"><use href="#i-pin"/></svg></div><div class="lc-t"><b>Set your location</b><p>See books from students near you, nearby schools and free books around you.</p></div><div class="lc-b"><button class="btn" id="lcGps"><svg class="i"><use href="#i-gps"/></svg>Use my location</button><button class="btn alt" id="lcPick">Choose area</button></div></div>
   <div class="hqf" id="homeQF"></div>
   <div class="pick hide" id="pickSchool"><svg class="i"><use href="#i-school"/></svg><div><b>Pick your school</b><div class="note">See books from your seniors and who's helping for free.</div></div><button class="btn y" id="pickBtn">Choose</button></div>
   <div class="tiles">
@@ -139,13 +145,13 @@
     <div class="row-h"><h2>Seniors helping for free</h2><a href="#helpers">See all</a></div>
     <div class="hs" id="hsHelp"></div>
   </div>
-  <div class="row-h"><h2>School book challenge</h2></div>
-  <div class="lb" id="leader"></div>
+  <div id="leaderWrap"><div class="row-h"><h2>School book challenge</h2></div>
+  <div class="lb" id="leader"></div></div>
   <div class="row-h"><h2>Book heroes who gave for free</h2><a href="#helpers">See all</a></div>
   <p class="note" style="margin:-6px 0 10px">Send them love for helping juniors study.</p>
   <div class="hs" id="hsHeroes"></div>
-  <div class="row-h"><h2>Pick your board</h2></div>
-  <div class="boards" id="homeBoards"></div>
+  <div class="row-h"><h2>Pick your board</h2><div class="arws"><button class="arw" id="bPrev" aria-label="Previous boards"><svg class="i"><use href="#i-chl"/></svg></button><button class="arw" id="bNext" aria-label="Next boards"><svg class="i"><use href="#i-chr"/></svg></button></div></div>
+  <div class="bwrap"><div class="boards2" id="homeBoards"></div></div>
   <div class="row-h"><h2>Topper notes</h2><a href="#buy" data-go="notes">See all</a></div>
   <div class="hs" id="hsNotes"></div>
   <p class="note">Sample schools, books and seniors in Lucknow, to show how Bukway works.</p>
@@ -203,6 +209,7 @@
       <div><label class="f" for="sMrp">Printed price (MRP) ₹</label><input type="number" id="sMrp" min="1" placeholder="450" required></div>
       <div class="full"><label class="f" for="sWrite">Any writing inside?</label><select id="sWrite"><option>None</option><option>Some pencil marks</option><option>Pen notes on some pages</option><option>Highlighted throughout</option></select></div>
       <div class="full"><label class="f" for="sPhoto">Photos (cover, back, inside pages)</label><input type="file" id="sPhoto" accept="image/*" multiple></div>
+      <div class="full"><label class="f" for="sPrice">Your selling price ₹ (you decide)</label><div class="pricebox"><span>₹</span><input type="number" id="sPrice" min="1" inputmode="numeric" placeholder="Set your price"></div></div>
       <div class="full sugp" id="sug"></div>
       <label class="switch full"><input type="checkbox" id="sFree"> Give it away free to a junior</label>
       <button class="btn full">List my book</button>
@@ -211,8 +218,9 @@
   </div>
 </section>
 
-<section class="screen" id="s-orders"><h2>Your orders and requests</h2><div id="orderList"></div></section>
+<section class="screen" id="s-orders"><h2>Track your orders</h2><p class="note" style="margin:-4px 0 14px">See where your books are, and your requests to seniors.</p><div id="orderList"></div></section>
 <section class="screen" id="s-profile"><div id="profBox"></div></section>
+<section class="screen" id="s-wishlist"><h2>Your wishlist</h2><p class="note" style="margin:-4px 0 14px">Books you saved. Tap the bookmark on any book to add it here.</p><div class="grid" id="wishGrid"></div></section>
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="sheet" id="sheet"></div></div>
