@@ -325,3 +325,12 @@ a.lb-row{text-decoration:none;transition:background .2s}a.lb-row:hover{backgroun
 .qneed button:hover{border-color:var(--ink);transform:translateY(-2px)}
 .qneed small{color:var(--soft);font-weight:700}
 .qback{background:none;border:0;font-weight:800;text-decoration:underline;min-height:40px;padding:0;color:var(--soft)}
+
+.hqf{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:16px;margin:-4px 0 20px;box-shadow:var(--sh);animation:up .45s ease both}
+.hqf .qf{background:none;border:0;padding:0;margin:0}
+.hqf-top{display:flex;align-items:center;gap:8px;font:800 20px "Baloo 2",sans-serif;margin-bottom:8px}
+.hqf h3{font:800 14px "Nunito Sans",sans-serif;color:var(--ink);margin:4px 0 8px}
+.hqf .qneed{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:600px){.hqf .qneed{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.msg.loading::before{content:"";display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-2px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}

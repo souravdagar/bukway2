@@ -101,7 +101,7 @@ function drawHome(){
   $("heroStats").innerHTML=s?`<a href="#buy" data-go="school"><b>${schBooks.filter(b=>!b.free).length}</b>books from your school</a><a href="#buy" data-go="free"><b>${books.filter(b=>b.free&&km(b)<=10).length}</b>free books nearby</a><a href="#helpers"><b>${schHelp.length}</b>seniors helping</a>`:`<a href="#buy" data-go="all"><b>${books.filter(b=>km(b)<=10).length}</b>books within 10 km</a><a href="#helpers"><b>${helpers.length}</b>seniors helping free</a>`;
   bindGo($("heroStats"));
   const pickBooks=(schBooks.length?schBooks:books).slice().sort(near).slice(0,3);
-  $("heroStack").innerHTML=s?schoolArt(s):pickBooks.map(cover).join("");$("events").innerHTML=s?eventsHtml(u.sc):"";$("events").classList.toggle("hide",!s);$("hsHeroes").innerHTML=heroesHtml();$("passOn").innerHTML=passOnHtml();$("leader").innerHTML=leaderHtml();
+  $("heroStack").innerHTML=s?schoolArt(s):pickBooks.map(cover).join("");$("events").innerHTML=s?eventsHtml(u.sc):"";$("events").classList.toggle("hide",!s);$("hsHeroes").innerHTML=heroesHtml();drawHomeQF();$("passOn").innerHTML=passOnHtml();$("leader").innerHTML=leaderHtml();
   $("pickSchool").classList.toggle("hide",!!s);$("schLink").classList.toggle("hide",!s);if(s)$("schLink").href="#school-"+u.sc;$("mySchoolRows").classList.toggle("hide",!s);
   if(s){$("fromSch").textContent=`From ${s.n}`;$("hsSchool").innerHTML=schBooks.sort(near).map(card).join("")||`<div class="empty">No books from your school yet. Be the first to <a href="#sell">sell one</a>.</div>`;
     $("hsHelp").innerHTML=helpers.slice().sort((a,b)=>(b.sc===u.sc)-(a.sc===u.sc)||distA(u.a,schools[a.sc].a,a.id)-distA(u.a,schools[b.sc].a,b.id)).slice(0,6).map(hcard).join("")}
@@ -195,15 +195,19 @@ function smartMatch(b,ws){const h=(b.pub+" "+b.t+" "+b.s+" "+b.b+" "+b.c+(b.set?
 const addRecent=v=>{v=v.trim();if(!v)return;const r=load("bw-recent",[]).filter(x=>x!==v);r.unshift(v);save("bw-recent",r.slice(0,5))};
 const needs=[["all","All books","i-bag"],["set","Full sets","i-layers"],["notes","Notes","i-pen"],["free","Free books","i-gift"]];
 const qfCount=(qf,k)=>books.filter(b=>b.c===qf.c&&(!qf.b||b.b===qf.b)&&(k==="all"||(k==="set"&&b.set)||(k==="notes"&&b.notes)||(k==="free"&&b.free))).length;
-document.querySelectorAll(".searchbox").forEach(box=>{
-  const inp=box.querySelector("input"),drop=box.querySelector(".drop"),home=box.dataset.box==="home";let qf={};
-  const quick=()=>{const st=qf.c===undefined?1:qf.b===undefined?2:3,recent=load("bw-recent",[]);
-    let h=!hasSch()?`<button class="qtip" data-qschool><svg class="i"><use href="#i-school"/></svg><span><b>Pick your school</b> to see your seniors' books first</span></button>`:"";
+const qfBody=qf=>{const st=qf.c===undefined?1:qf.b===undefined?2:3;let h="";
     h+=`<div class="qf"><div class="qf-h"><b>Quick finder</b><span>Step ${st} of 3</span></div><div class="qf-bar"><i style="width:${Math.round(st*33.4)}%"></i></div>`;
     if(st===1)h+=`<h3>Which class are you looking for?</h3><div class="chips"><button class="chip mine" data-qc="${me().c}">My class (${me().c})</button>${classes.filter(c=>c!==me().c).map(c=>`<button class="chip" data-qc="${c}">Class ${c}</button>`).join("")}</div>`;
     else if(st===2)h+=`<h3>Class ${esc(qf.c)} · Which board?</h3><div class="chips">${hasSch()?`<button class="chip mine" data-qb="${esc(schools[me().sc].b)}">My school's board (${esc(schools[me().sc].b)})</button>`:""}${boards.map(b=>`<button class="chip" data-qb="${esc(b)}">${esc(b)}</button>`).join("")}<button class="chip" data-qb="">Any board</button></div><button class="qback" data-qback>Back</button>`;
     else h+=`<h3>Class ${esc(qf.c)}${qf.b?" · "+esc(qf.b):""} · What do you need?</h3><div class="qneed">${needs.map(([k,t,ic])=>`<button data-qn="${k}"><svg class="i"><use href="#${ic}"/></svg><b>${t}</b><small>${qfCount(qf,k)} found</small></button>`).join("")}</div><button class="qback" data-qback>Back</button>`;
     h+=`</div>`;
+    return h};
+const applyQF=(c,bd,k)=>{clearF();$("fClass").value=c;setDefaultClass(c);$("fBoard").value=bd||"";if(k==="set")setTog("tSet","set",true);if(k==="notes")setTog("tNotes","notes",true);if(k==="free")setTog("tFree","free",true);$("fDist").value="9999";goBuy()};
+document.querySelectorAll(".searchbox").forEach(box=>{
+  const inp=box.querySelector("input"),drop=box.querySelector(".drop"),home=box.dataset.box==="home";let qf={};
+  const quick=()=>{const recent=load("bw-recent",[]);
+    let h=!hasSch()?`<button class="qtip" data-qschool><svg class="i"><use href="#i-school"/></svg><span><b>Pick your school</b> to see your seniors' books first</span></button>`:"";
+    h+=qfBody(qf);
     if(recent.length)h+=`<h3>Recent searches</h3><div class="chips">${recent.map(r=>`<button class="chip" data-p="${esc(r)}">${esc(r)}</button>`).join("")}</div>`;
     h+=`<h3>Popular</h3><div class="chips">${popular.map(p=>`<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>`;return h};
   const fill=()=>{const raw=inp.value.trim(),q=raw.toLowerCase();
@@ -220,7 +224,7 @@ document.querySelectorAll(".searchbox").forEach(box=>{
     if(t.hasAttribute("data-qback")){if(qf.b!==undefined)delete qf.b;else delete qf.c;fill();return}
     drop.classList.remove("on");inp.blur();
     if(t.hasAttribute("data-qschool")){openOb(prefs&&!prefs.skipA?2:1);return}
-    if(t.dataset.qn){const k=t.dataset.qn,c=qf.c,bd=qf.b;qf={};clearF();$("fClass").value=c;setDefaultClass(c);$("fBoard").value=bd||"";if(k==="set")setTog("tSet","set",true);if(k==="notes")setTog("tNotes","notes",true);if(k==="free")setTog("tFree","free",true);$("fDist").value="9999";if(home)inp.value="";goBuy();return}
+    if(t.dataset.qn){const k=t.dataset.qn,c=qf.c,bd=qf.b;qf={};if(home)inp.value="";applyQF(c,bd,k);return}
     if(t.dataset.id){if(home)inp.value="";location.hash="book-"+t.dataset.id;return}
     clearF();if(t.dataset.c){$("fClass").value=t.dataset.c;setDefaultClass(t.dataset.c)}if(t.dataset.b)$("fBoard").value=t.dataset.b;if(t.dataset.p!==undefined){$("q").value=t.dataset.p;addRecent(t.dataset.p)}
     if(home)inp.value="";goBuy()});
@@ -394,6 +398,13 @@ function showSchNudge(){if(snShown||hasSch()||!prefs)return;if(popOpen()){setTim
 setTimeout(showSchNudge,9000);
 $("snGo").addEventListener("click",()=>{$("snudge").classList.remove("on");openOb(prefs&&prefs.a!=null&&!prefs.skipA?2:1)});
 $("snLater").addEventListener("click",()=>$("snudge").classList.remove("on"));
+let hqf={};
+function drawHomeQF(){$("homeQF").innerHTML=`<div class="hqf-top"><svg class="i"><use href="#i-search"/></svg><span>Find your books in 3 taps</span></div>`+qfBody(hqf)}
+$("homeQF").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.qc!==undefined){hqf.c=t.dataset.qc;drawHomeQF();return}
+  if(t.dataset.qb!==undefined){hqf.b=t.dataset.qb;drawHomeQF();return}
+  if(t.hasAttribute("data-qback")){if(hqf.b!==undefined)delete hqf.b;else delete hqf.c;drawHomeQF();return}
+  if(t.dataset.qn){const c=hqf.c,bd=hqf.b;hqf={};applyQF(c,bd,t.dataset.qn);setTimeout(drawHomeQF,50)}});
 const screens=["home","buy","sell","helpers","orders","profile","book","checkout","school"];
 function route(){
   if(!prefs){openOb(1);return}
@@ -419,24 +430,28 @@ function paintSchools(){const q=$("schQ").value.trim().toLowerCase(),U=draft.lat
   $("schIntro").textContent=nReal?`${nReal} real schools near you, nearest first, then Bukway's demo schools.`:`Government and private schools near ${areas[draft.a??0].n}, nearest first.`;
   $("schList").innerHTML=list.length?list.map(s=>`<button class="sch" data-s="${s.i}" aria-pressed="${draft.sc===s.i}"><span class="ic"><svg class="i"><use href="#i-school"/></svg></span><div><b>${esc(s.n)}</b><small>${kmTxt(s.d)}${s.real?" · on map":" · "+esc(s.b)+" · demo"} · ${s.cnt} books listed</small></div><em class="${s.t==="Govt"?"g":""}">${s.t==="Govt"?"Govt":"Private"}</em></button>`).join("")+(nReal?`<p class="small">Real school names © OpenStreetMap contributors. Govt or private is guessed from the name.</p>`:""):`<p class="small">No school found. Try another name.</p>`;
   $("schNext").disabled=draft.sc===null}
-function fetchSchools(la,lo){const q=`[out:json][timeout:20];(node["amenity"="school"](around:3000,${la},${lo});way["amenity"="school"](around:3000,${la},${lo}););out center 80;`;
-  return fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)}).then(r=>{if(!r.ok)throw new Error("map");return r.json()}).then(j=>{
+function fetchSchools(la,lo){const near=()=>schools.filter(s=>s.real&&hv({la,lo},schLL(s))<=3.5).length;
+  const cs=load("bw-rsc",[]);if(cs.some(c=>hv({la,lo},c)<1&&Date.now()-c.t<7*864e5))return Promise.resolve(near());
+  const q=`[out:json][timeout:10];(node["amenity"="school"](around:3000,${la},${lo});way["amenity"="school"](around:3000,${la},${lo}););out center 60;`;
+  const ask=url=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);return fetch(url,{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)}).then(r=>{clearTimeout(tm);if(!r.ok)throw new Error("map");return r.json()})};
+  const urls=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+  return (Promise.any?Promise.any(urls.map(ask)):ask(urls[0])).then(j=>{
     (j.elements||[]).forEach(e=>{const t=e.tags||{},name=String(t["name:en"]||t.name||"").trim(),lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;if(!name||lat==null)return;const id="osm"+e.type[0]+e.id;if(schools.some(s=>s.osm===id))return;
       const txt=name+" "+(t.operator||"")+" "+(t["operator:type"]||"");const gov=/govt|government|rajkiya|kendriya|navodaya|pm shri|sarvodaya|municipal|nagar nigam|zila|parishad|primary school|composite|kasturba|राजकीय|सरकारी|प्राथमिक/i.test(txt)||/^(government|public)$/i.test(t["operator:type"]||"");
       const b=/kendriya|navodaya|cbse/i.test(name)?"CBSE":/icse|convent/i.test(name)?"ICSE":/inter college|rajkiya|prathmik|primary|parishad/i.test(name)?"UP Board":"CBSE";
       let best=0,bd=1e9;areas.forEach((a,k)=>{const d=hv({la:lat,lo:lon},a);if(d<bd){bd=d;best=k}});
       const s={n:name.slice(0,70),t:gov?"Govt":"Private",a:best,b,col:schoolCols[hashS(id)%schoolCols.length],real:1,osm:id,lat,lon,addr:t["addr:suburb"]||t["addr:street"]||t["addr:city"]||""};schools.push(s);realS.push(s)});
     try{localStorage.setItem("bw-rs",JSON.stringify(realS))}catch(e){}fillSchSel();
-    return schools.filter(s=>s.real&&hv({la,lo},schLL(s))<=3.5).length})}
+    cs.push({la,lo,t:Date.now()});save("bw-rsc",cs.slice(-10));return near()})}
 const obMsg=t=>{const m=$("gpsMsg");m.textContent=t;m.classList.toggle("on",!!t)};
 $("obAreas").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;draft.a=+b.dataset.a;draft.lat=draft.lon=null;obMsg("");paintAreas()});
 $("pinGo").addEventListener("click",()=>{const p=$("pin").value.trim(),i=areas.findIndex(a=>a.pin===p);if(i>=0){draft.a=i;draft.lat=draft.lon=null;obMsg("Found: "+areas[i].n+(i===8?"":", Lucknow"));paintAreas()}else obMsg(/^\d{6}$/.test(p)?"Bukway isn't in this area yet. Try a Lucknow pincode like 226010.":"Enter a 6-digit pincode.")});
 $("gps").addEventListener("click",()=>{obMsg("Finding your location…");
   const fail=()=>obMsg("Couldn't get your location. Check that location is allowed for this site (it's always blocked inside Claude's preview). For now, enter your pincode or pick your area.");
-  const schM=(t)=>{$("schMsg").textContent=t;$("schMsg").classList.toggle("on",!!t)};
-  try{if(!navigator.geolocation)return fail();navigator.geolocation.getCurrentPosition(p=>{const{latitude:la,longitude:lo}=p.coords;let best=0,bd=1e9;areas.forEach((a,i)=>{const d=hv({la,lo},a);if(d<bd){bd=d;best=i}});draft.a=best;draft.lat=la;draft.lon=lo;paintAreas();
-    obMsg("Got your location. Finding real schools near you…");
-    fetchSchools(la,lo).then(n=>{obMsg("");step(2);schM(n?`Found ${n} real schools within 3 km of you.`:"No schools on the map near you yet, so these are Bukway's demo schools.")}).catch(()=>{obMsg("");step(2);schM("Couldn't load real schools right now (no internet, or the map service is busy). Showing Bukway's demo schools.")})},fail,{timeout:10000})}catch(e){fail()}});
+  const schM=(t,load)=>{const m=$("schMsg");m.textContent=t;m.classList.toggle("on",!!t);m.classList.toggle("loading",!!load)};
+  try{if(!navigator.geolocation)return fail();navigator.geolocation.getCurrentPosition(p=>{const{latitude:la,longitude:lo}=p.coords;let best=0,bd=1e9;areas.forEach((a,i)=>{const d=hv({la,lo},a);if(d<bd){bd=d;best=i}});draft.a=best;draft.lat=la;draft.lon=lo;paintAreas();obMsg("");
+    step(2);schM("Finding real schools near you…",1);
+    fetchSchools(la,lo).then(n=>{schM(n?`Found ${n} real schools within 3 km of you.`:"No schools on the map near you yet, so these are Bukway's demo schools.");if(!$("ob2").classList.contains("hide"))paintSchools()}).catch(()=>schM("Couldn't load real schools right now (no internet, or the map service is busy). You can pick a demo school or try again later."))},fail,{timeout:8000,maximumAge:600000,enableHighAccuracy:false})}catch(e){fail()}});
 $("locNext").addEventListener("click",()=>{if(draft.a!==null){if(draft.sc!==null&&schools[draft.sc]&&distA(draft.a,schools[draft.sc].a,0)>30)draft.sc=null;step(2)}});
 $("schQ").addEventListener("input",paintSchools);
 $("schType").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;draft.t=b.dataset.t;$("schType").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));paintSchools()});
