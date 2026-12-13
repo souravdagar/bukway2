@@ -2,6 +2,17 @@
 {
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LD=!!(window.CSS&&CSS.supports&&CSS.supports("color","light-dark(#000,#fff)"));
+const darkNow=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)};
+function pickLD(s,dark){let out="",i=0;for(;;){const k=s.indexOf("light-dark(",i);if(k<0){out+=s.slice(i);break}out+=s.slice(i,k);let j=k+11,d=1,cm=-1;for(;j<s.length&&d;j++){const ch=s[j];if(ch==="(")d++;else if(ch===")")d--;else if(ch===","&&d===1&&cm<0)cm=j}out+=pickLD((dark?s.slice(cm+1,j-1):s.slice(k+11,cm)).trim(),dark);i=j}return out}
+let ldCss="";
+function applyLD(){if(LD)return;let st=document.getElementById("ldfix");if(!st){st=document.createElement("style");st.id="ldfix";document.head.appendChild(st);
+  [...document.styleSheets].forEach(sh=>{if(sh.ownerNode===st)return;try{ldCss+=[...sh.cssRules].map(r=>r.cssText).join("\n")+"\n";sh.disabled=true}catch(e){}})}
+  st.textContent=pickLD(ldCss,darkNow())}
+const setP=(k,v)=>document.documentElement.style.setProperty(k,LD?v:pickLD(v,darkNow()));
+if(!LD){applyLD();new MutationObserver(()=>{applyLD();if(typeof applyTheme==="function")applyTheme()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});if(window.matchMedia)matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>applyLD())}
+const gateOn={};
+function gateFn(k,txt,ms,fn){if(gateOn[k])return false;gateOn[k]=1;const b=document.getElementById("busy");document.getElementById("busyT").textContent=txt;b.classList.add("on");setTimeout(()=>{b.classList.remove("on");try{fn()}finally{gateOn[k]=0}},ms);return true}
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const areas=[{n:"Noida",la:28.5355,lo:77.3910},{n:"Dwarka",la:28.5921,lo:77.0460},{n:"Ghaziabad",la:28.6692,lo:77.4538},{n:"Gurugram",la:28.4595,lo:77.0266},{n:"Rohini",la:28.7495,lo:77.0565},{n:"Laxmi Nagar",la:28.6304,lo:77.2777},{n:"Faridabad",la:28.4089,lo:77.3178},{n:"Saket",la:28.5245,lo:77.2066},{n:"Meerut",la:28.9845,lo:77.7064}];
@@ -76,7 +87,7 @@ function cover(b){
   return `<svg class="cv" viewBox="0 0 120 160" role="img" aria-label="${esc(b.pub+" "+b.t)} cover"><rect width="120" height="160" fill="${bg}"/><rect width="7" height="160" fill="#000" opacity=".14"/>${pat}<text x="12" y="22" font-size="9" font-weight="800" fill="${fg}" opacity=".85" font-family="Nunito Sans,sans-serif">${esc(String(b.pub).toUpperCase().slice(0,20))}</text><g font-family="Baloo 2,sans-serif" font-weight="800" font-size="${fs}" fill="${fg}">${L.map((l,i)=>`<text x="12" y="${48+i*(fs+2)}">${esc(l)}</text>`).join("")}</g><text x="12" y="146" font-size="12" font-weight="800" fill="${fg}" font-family="Nunito Sans,sans-serif">${lab}</text><text x="12" y="${48+L.length*(fs+2)+2}" font-size="9" font-weight="700" fill="${fg}" opacity=".8" font-family="Nunito Sans,sans-serif">${esc(b.b)}</text></svg>`;
 }
 const distA=(ai,bi,seedN)=>{if(ai===bi)return .4+(seedN%7)/10;const A=areas[ai],B=areas[bi],r=Math.PI/180,x=(B.lo-A.lo)*r*Math.cos((A.la+B.la)*r/2),y=(B.la-A.la)*r;return Math.sqrt(x*x+y*y)*6371};
-const km=b=>distA(me().a,b.a,b.id);
+const km=b=>{if(prefs&&prefs.lat!=null&&!prefs.guest){const B=areas[b.a];return hv({la:prefs.lat,lo:prefs.lon},{la:B.la,lo:B.lo})+(b.id%5)/10}return distA(me().a,b.a,b.id)};
 const kmTxt=d=>d<10?d.toFixed(1)+" km":Math.round(d)+" km";
 const off=b=>Math.round(100-b.p/b.m*100);
 const priceHtml=b=>b.free?`<b>Free</b>`:`<b>₹${b.p}</b><s>₹${b.m}</s><em>${off(b)}% off</em>`;
@@ -98,8 +109,11 @@ function drawBuy(){
   const q=$("q").value.trim().toLowerCase(),c=$("fClass").value,bd=$("fBoard").value,sc=$("fSchool").value,dist=+$("fDist").value,k=$("fCond").value;
   const words=normQ(q);
   const list=books.filter(b=>smartMatch(b,words)&&(!c||b.c===c)&&(!bd||b.b===bd)&&(sc===""||b.sc==sc)&&km(b)<=dist&&(!k||b.k===k)&&(!st.school||b.sc===me().sc)&&(!st.set||b.set)&&(!st.notes||b.notes)&&(!st.free||b.free)).sort(near);
+  if(!list.length&&dist<9999){const far=books.filter(b=>smartMatch(b,words)&&(!c||b.c===c)&&(!bd||b.b===bd)&&(sc===""||b.sc==sc)&&(!k||b.k===k)&&(!st.school||b.sc===me().sc)&&(!st.set||b.set)&&(!st.notes||b.notes)&&(!st.free||b.free)).sort(near);
+    if(far.length){$("count").textContent=far.length+" books farther away";$("buyGrid").innerHTML=`<div class="farnote"><svg class="i"><use href="#i-truck"/></svg><span>Nothing within ${dist} km, so here are the closest books farther away. Doorstep delivery brings them to you.</span></div>`+far.map(card).join("");return}}
   $("count").textContent=list.length+" books";
-  $("buyGrid").innerHTML=list.length?list.map(card).join(""):`<div class="empty">Nothing here yet. Set Distance to "Anywhere" or clear a filter.</div>`;
+  $("buyGrid").innerHTML=list.length?list.map(card).join(""):bagKid("No books match yet. Try clearing a filter or searching another name.",`<button class="btn" id="clearAll2">Clear all filters</button>`);
+  if($("clearAll2"))$("clearAll2").addEventListener("click",()=>{clearF();drawBuy()});
 }
 function drawHeader(){applyTheme();const u=me();if(!locKnown()){$("locName").textContent="Set location";$("locSch").textContent="Find books near you"}else{$("locName").textContent=areas[u.a].n+(u.a===8?"":", Delhi NCR");$("locSch").textContent=hasSch()?schools[u.sc].n:"Pick your school"}paintWCount()}
 function drawHome(){
@@ -170,7 +184,7 @@ function drawCheckout(id){
   const w=()=>ways[+el.querySelector("input[name=way]:checked").value];
   const upd=()=>{const x=w();$("bill").innerHTML=`<div><span>Book price</span><span>${b.free?"Free":"₹"+b.p}</span></div><div><span>Platform fee</span><span>₹${plat}</span></div><div><span>${x.t}</span><span>${x.f?"₹"+x.f:"Free"}</span></div><div class="t"><span>Total</span><span>₹${b.p+plat+x.f}</span></div>`};
   upd();el.querySelectorAll("input[name=way]").forEach(r=>r.addEventListener("change",upd));
-  $("place").addEventListener("click",()=>{const x=w();orders.unshift({id:Date.now(),b:b.id,way:x.t,tot:b.p+plat+x.f,pay:el.querySelector("input[name=pay]:checked").value,step:u18?0:1,don:b.free&&b.don?b.don:0});save("bw-orders",orders);location.hash="orders";if(b.free&&b.don)setTimeout(()=>thanks(b.don),150)});
+  $("place").addEventListener("click",()=>{if(gateFn("place",u18?"Sending to your parent…":"Placing your order…",1000,()=>$("place").click()))return;const x=w();orders.unshift({id:Date.now(),b:b.id,way:x.t,tot:b.p+plat+x.f,pay:el.querySelector("input[name=pay]:checked").value,step:u18?0:1,don:b.free&&b.don?b.don:0});save("bw-orders",orders);location.hash="orders";if(b.free&&b.don)setTimeout(()=>thanks(b.don),150)});
 }
 const gateHtml=(t,why)=>`<div class="gate"><div class="av"><svg class="i"><use href="#i-user"/></svg></div><h2>${t}</h2><p class="note" style="margin-bottom:16px">${why}</p><button class="btn" data-login>Log in with phone</button></div>`;
 function drawOrders(){
@@ -256,8 +270,8 @@ function requireLogin(next,title,cancel){
   $("lrS").addEventListener("click",()=>setRole("student"));$("lrP").addEventListener("click",()=>setRole("parent"));$("lu18").addEventListener("change",()=>setRole(role));
   let stage=0;
   $("lgo").addEventListener("click",()=>{
-    if(stage===0){ph=$("lph").value.replace(/\D/g,"");if(!/^[6-9]\d{9}$/.test(ph))return msg("Enter a valid 10-digit mobile number.");$("lgOtp").classList.remove("hide");$("lgo").textContent="Verify";msg("Code sent to +91 "+ph+".");$("lotp").focus();stage=1;return}
-    if(stage===1){if($("lotp").value!=="1234")return msg("Wrong code. In this demo the code is 1234.");msg("");$("lg1").classList.add("hide");$("lgOtp").classList.add("hide");$("lg2").classList.remove("hide");$("lgo").textContent="Continue";stage=2;$("lnm").focus();return}
+    if(stage===0){ph=$("lph").value.replace(/\D/g,"");if(!/^[6-9]\d{9}$/.test(ph))return msg("Enter a valid 10-digit mobile number.");if(gateFn("lgo","Sending your code…",800,()=>$("lgo").click()))return;$("lgOtp").classList.remove("hide");$("lgo").textContent="Verify";msg("Code sent to +91 "+ph+".");$("lotp").focus();stage=1;return}
+    if(stage===1){if($("lotp").value!=="1234")return msg("Wrong code. In this demo the code is 1234.");if(gateFn("lgo","Checking your code…",700,()=>$("lgo").click()))return;msg("");$("lg1").classList.add("hide");$("lgOtp").classList.add("hide");$("lg2").classList.remove("hide");$("lgo").textContent="Continue";stage=2;$("lnm").focus();return}
     const n=$("lnm").value.trim(),u18=role==="student"&&$("lu18").checked,par=$("lpar").value.replace(/\D/g,"");
     if(!n)return msg("Please enter your name.");if(u18&&!/^[6-9]\d{9}$/.test(par))return msg("Students under 18 need a parent's 10-digit number.");
     user={n,ph,role,c:$("lcl").value,u18,par};save("bw-user",user);prefs={...(prefs||{a:0,sc:-1}),c:user.c,cSet:true};save("bw-prefs",prefs);
@@ -277,7 +291,7 @@ function openChat(id){const b=byId(id);
 function openReq(hid){const h=helpers.find(x=>x.id===hid);
   requireLogin(()=>{const r=reqs.find(r=>r.h===hid);
     if(!r){openM(`<div class="hd" style="display:flex;gap:12px;align-items:center;margin-bottom:10px">${avatar(h)}<div><h2 id="mTitle" style="margin:0">Request to talk to ${esc(h.n)}</h2><div class="meta">${esc(h.c)} · ${esc(schools[h.sc].n)}</div></div></div><div class="gives" style="background:var(--yl);border-radius:10px;padding:10px">${esc(h.gives)}</div><label class="f" for="rWhy" style="margin-top:12px">What do you need?</label><select id="rWhy"><option>I'd like your old books or notes</option><option>Help with ${esc(h.subj.split(",")[0])}</option><option>Advice about exams and coaching</option></select><div class="safe"><svg class="i"><use href="#i-shield"/></svg><span>${esc(h.n)} sees only your first name and class. If they accept, you both get a Bukway masked number. ${user.u18?"Your parent will get an SMS about this request.":""}</span></div><button class="btn wide" id="rSend" style="margin-top:12px">Send request</button>`);
-      $("rSend").addEventListener("click",()=>{reqs.unshift({h:hid,why:$("rWhy").value,ok:0,t:Date.now()});save("bw-reqs",reqs);openReq(hid);refresh();setTimeout(()=>{const q=reqs.find(q=>q.h===hid);if(q){q.ok=1;save("bw-reqs",reqs);refresh();if(modal.classList.contains("on")&&$("reqState"))openReq(hid)}},2200)});return}
+      $("rSend").addEventListener("click",()=>{if(gateFn("rsend","Sending your request…",800,()=>$("rSend").click()))return;reqs.unshift({h:hid,why:$("rWhy").value,ok:0,t:Date.now()});save("bw-reqs",reqs);openReq(hid);refresh();setTimeout(()=>{const q=reqs.find(q=>q.h===hid);if(q){q.ok=1;save("bw-reqs",reqs);refresh();if(modal.classList.contains("on")&&$("reqState"))openReq(hid)}},2200)});return}
     const num="+91 80 "+(4100+hid*37)+" "+(2200+hid*11);
     openM(`<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">${avatar(h)}<div><h2 id="mTitle" style="margin:0">${esc(h.n)}</h2><div class="meta">${esc(h.c)} · ${esc(schools[h.sc].n)}</div></div></div><div id="reqState">${r.ok?`<div class="call">Accepted! Call ${esc(h.n.split(" ")[0])} on your Bukway masked number<b>${num}</b><span class="note">Works only from ${user.u18?"your parent's":"your"} registered number. Real numbers stay hidden on both sides.</span></div><p class="note">Demo: this number is not real.</p>`:`<div class="call">Request sent<span class="note" style="display:block;font-weight:700">Waiting for ${esc(h.n.split(" ")[0])} to accept. You'll get a notification.</span></div>`}</div><a class="btn alt wide" href="#orders" id="rSee">See all my requests</a>`);
     $("rSee").addEventListener("click",()=>modal.classList.remove("on"))},"Log in to contact a senior")}
@@ -308,15 +322,15 @@ const sellPrev=()=>{$("sellPrev").innerHTML=cover({id:mine.length+7,t:$("sTitle"
 $("sPrice").addEventListener("input",()=>{priceTouched=true;sellPrev()});
 $("sug").addEventListener("click",e=>{const b=e.target.closest("[data-pr]");if(!b)return;$("sPrice").value=b.dataset.pr;priceTouched=true;sellPrev()});
 ["sTitle","sPub","sClass","sBoard","sMrp","sCond","sFree"].forEach(id=>$(id).addEventListener("input",sellPrev));
-$("find").addEventListener("click",()=>{const f=catalog[$("sIsbn").value.replace(/\D/g,"")],ok=$("ok");if(f){$("sTitle").value=f.t;$("sPub").value=f.pub;$("sSub").value=f.s;$("sMrp").value=f.m;ok.style.display="none"}else{ok.style.display="block";ok.textContent="Not in the demo list. Type the details yourself."}sellPrev()});
+$("find").addEventListener("click",()=>{if($("sIsbn").value.replace(/\D/g,"")&&gateFn("find","Finding your book…",700,()=>$("find").click()))return;const f=catalog[$("sIsbn").value.replace(/\D/g,"")],ok=$("ok");if(f){$("sTitle").value=f.t;$("sPub").value=f.pub;$("sSub").value=f.s;$("sMrp").value=f.m;ok.style.display="none"}else{ok.style.display="block";ok.textContent="Not in the demo list. Type the details yourself."}sellPrev()});
 $("sellForm").addEventListener("submit",e=>{e.preventDefault();
   {const f=$("sFree").checked,mm=+$("sMrp").value||0,pp=+$("sPrice").value||0;if(!f&&(pp<1||pp>mm)){const ok=$("ok");ok.style.display="block";ok.textContent=pp<1?"Please set your selling price.":`Your price can't be more than the MRP (₹${mm}).`;$("sPrice").focus();return}}
-  requireLogin(()=>{const free=$("sFree").checked,m=+$("sMrp").value||1,u=me();
+  requireLogin(function sellGo(){if(gateFn("sell","Listing your book…",900,sellGo))return;const free=$("sFree").checked,m=+$("sMrp").value||1,u=me();
     const b={id:Date.now(),t:$("sTitle").value,pub:$("sPub").value||"",s:$("sSub").value||"General",c:$("sClass").value,b:$("sBoard").value,sc:hasSch()?u.sc:0,a:hasSch()?schools[u.sc].a:u.a,k:$("sCond").value,m,p:free?0:Math.round(+$("sPrice").value)||sugP(),set:0,notes:0,w:$("sWrite").value,ed:new Date().getFullYear(),free:free?1:0,mine:1};
     mine.unshift(b);books.unshift(b);save("bw-mine",mine);$("sellForm").reset();priceTouched=false;$("ok").style.display="none";$("sClass").value=me().c;sellPrev();location.hash="book-"+b.id;setTimeout(()=>shareCard({n:1,free,saved:b.m-b.p,c:b.c}),250)},"Log in to list your book")});
 const root=document.documentElement;
 function applyTheme(){const u=me(),P=["--y","--accInk","--yl","--bg","--btn","--btnInk","--line"];
-  if(hasSch()){const c=schools[u.sc].col;root.style.setProperty("--y",c);root.style.setProperty("--accInk","#fff");root.style.setProperty("--yl",`color-mix(in srgb,${c} 10%,var(--card))`);root.style.setProperty("--bg",`light-dark(color-mix(in srgb,${c} 3%,#fff),#131214)`);root.style.setProperty("--btn",c);root.style.setProperty("--btnInk","#fff");root.style.setProperty("--line",`light-dark(color-mix(in srgb,${c} 13%,#fff),#33303a)`)}
+  if(hasSch()){const c=schools[u.sc].col;setP("--y",c);setP("--accInk","#fff");setP("--yl",`color-mix(in srgb,${c} 10%,var(--card))`);setP("--bg",`light-dark(color-mix(in srgb,${c} 3%,#fff),#131214)`);setP("--btn",c);setP("--btnInk","#fff");setP("--line",`light-dark(color-mix(in srgb,${c} 13%,#fff),#33303a)`)}
   else P.forEach(p=>root.style.removeProperty(p))}
 function schoolArt(s){const c=s.col,ini=s.n.split(/[\s,.]+/).filter(w=>/^[A-Z]/.test(w)).slice(0,3).map(w=>w[0]).join("");
   const win=[58,92,198,232].map(x=>[116,160].map(y=>`<rect x="${x}" y="${y}" width="24" height="22" rx="3" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="2"/>`).join("")).join("");
@@ -380,6 +394,7 @@ function passSheet(mode){
     $("pkList").addEventListener("input",e=>{const p=e.target.closest("[data-pp]");if(!p)return;const i=+p.dataset.pp,x=list[i];let v=Math.round(+p.value)||0;pr[i]=v;p.classList.toggle("bad",v<1||v>x.m);sum()});
     $("pkGo").addEventListener("click",()=>{const r=rate[cond],u=me(),first=!mine.length;let saved=0,n=0;
       if(m==="sell"&&list.some((x,i)=>on[i]&&(pOf(x,i)<1||pOf(x,i)>x.m))){toast("Fix the prices marked in red (between ₹1 and the MRP)");return}
+      if(gateFn("pk",m==="gift"?"Getting your gifts ready…":"Listing your books…",1000,()=>$("pkGo").click()))return;
       list.forEach((x,i)=>{if(!on[i])return;const p=m==="gift"?0:pOf(x,i);saved+=x.m-p;n++;
         const b={id:Date.now()+i,t:x.t,pub:x.pub,s:x.s,c:pc,b:bd,sc:hasSch()?u.sc:0,a:hasSch()?schools[u.sc].a:u.a,k:cond,m:x.m,p,set:0,notes:0,w:"Some pencil marks",ed:new Date().getFullYear()-1,free:m==="gift"?1:0,mine:1};mine.unshift(b);books.unshift(b)});
       save("bw-mine",mine);refresh();shareCard({n,free:m==="gift",saved,c:pc});if(first)setTimeout(()=>toast("Badge earned: First Book Passed"),900)});
@@ -415,7 +430,7 @@ function drawSchool(i){const sc=schools[i],el=$("s-school");if(!sc){location.has
   ${hp.length?`<div class="row-h" style="margin-top:24px"><h2>Seniors helping here</h2></div><div class="mgrid">${hp.map(hcard).join("")}</div>`:""}`;
   if($("setSch"))$("setSch").addEventListener("click",()=>{prefs={...(prefs||{a:sc.a}),sc:i,a:prefs?.a??sc.a};save("bw-prefs",prefs);toast(sc.n+" is now your school");route()})}
 let snShown=false;try{snShown=sessionStorage.getItem("bw-sn")==="1"}catch(e){}
-const popOpen=()=>["nudge","pnudge","snudge"].some(id=>$(id).classList.contains("on"))||modal.classList.contains("on")||$("ob").classList.contains("on");
+const popOpen=()=>["nudge","pnudge","snudge","anudge"].some(id=>$(id).classList.contains("on"))||modal.classList.contains("on")||$("ob").classList.contains("on");
 function showSchNudge(){if(snShown||hasSch()||!prefs)return;if(popOpen()){setTimeout(showSchNudge,6000);return}snShown=true;try{sessionStorage.setItem("bw-sn","1")}catch(e){}$("snudge").classList.add("on")}
 setTimeout(showSchNudge,9000);
 $("snGo").addEventListener("click",()=>{$("snudge").classList.remove("on");openOb(prefs&&prefs.a!=null&&!prefs.skipA?2:1)});
@@ -440,17 +455,17 @@ $("pDrop").addEventListener("click",e=>{const b=e.target.closest("[data-pd]");if
   if(k==="loc")openOb(locKnown()?2:1);if(k==="out"){user=null;save("bw-user",null);toast("Logged out");route()}if(k==="in")requireLogin(()=>{toast("Welcome, "+user.n.split(" ")[0]);route()},"Log in")});
 function drawProfile(){const el=$("profBox"),u=me();
   const head=user?`<div class="prof"><div class="av">${esc(user.n[0].toUpperCase())}</div><div><h2 style="margin:0">${esc(user.n)}</h2><div class="meta">${user.role==="parent"?"Parent":"Class "+esc(user.c)+" student"} · +91 ${esc(user.ph)}</div></div></div>`:`<div class="prof"><div class="av"><svg class="i"><use href="#i-user"/></svg></div><div><h2 style="margin:0">Hello!</h2><div class="meta">Browse freely. Log in only to buy, sell or talk to a senior.</div></div><button class="btn" data-login style="margin-left:auto">Log in</button></div>`;
-  const menu=`<div class="pmlist">${pdItems().slice(1).map(([h,t,ic,n])=>`<a href="${h}"><span class="pmi"><svg class="i"><use href="#${ic}"/></svg></span><span>${t}</span>${n?`<b class="nb">${n}</b>`:""}<svg class="i chv"><use href="#i-chr"/></svg></a>`).join("")}<button data-pm="loc"><span class="pmi"><svg class="i"><use href="#i-pin"/></svg></span><span>Change location or school<small>${locKnown()?esc(areas[u.a].n)+(hasSch()?" · "+esc(schools[u.sc].n):""):"Not set yet"}</small></span><svg class="i chv"><use href="#i-chr"/></svg></button><button data-pm="theme"><span class="pmi"><svg class="i"><use href="#i-moon"/></svg></span><span>Dark mode<small>${isDark()?"On":"Off"}</small></span><svg class="i chv"><use href="#i-chr"/></svg></button></div>`;
+  const menu=`<div class="pmlist">${pdItems().slice(1).map(([h,t,ic,n])=>`<a href="${h}"><span class="pmi"><svg class="i"><use href="#${ic}"/></svg></span><span>${t}</span>${n?`<b class="nb">${n}</b>`:""}<svg class="i chv"><use href="#i-chr"/></svg></a>`).join("")}<button data-pm="loc"><span class="pmi"><svg class="i"><use href="#i-pin"/></svg></span><span>Change location or school<small>${locKnown()?esc(areas[u.a].n)+(hasSch()?" · "+esc(schools[u.sc].n):""):"Not set yet"}</small></span><svg class="i chv"><use href="#i-chr"/></svg></button><button data-pm="anim"><span class="pmi"><svg class="i"><use href="#i-layers"/></svg></span><span>Animations<small>${!reducedOS()||animOn()?"On":"Off (your phone\'s setting)"}</small></span><svg class="i chv"><use href="#i-chr"/></svg></button><button data-pm="theme"><span class="pmi"><svg class="i"><use href="#i-moon"/></svg></span><span>Dark mode<small>${isDark()?"On":"Off"}</small></span><svg class="i chv"><use href="#i-chr"/></svg></button></div>`;
   let rest="";
   if(user)rest=`<div class="box kv"><div><span>School</span><b>${hasSch()?esc(schools[u.sc].n):"Not picked"}</b></div><div><span>Area</span><b>${locKnown()?esc(areas[u.a].n):"Not set"}</b></div><div><span>Class</span><b>${esc(u.c)}</b></div>${user.u18?`<div><span>Parent's number</span><b>+91 ${esc(user.par)}</b></div>`:""}</div>
   ${impactHtml()}<div class="box"><h3>My listings</h3>${mine.length?mine.map(b=>`<div class="mine">${cover(b)}<div><a href="#book-${b.id}"><b>${esc(b.pub)} ${esc(b.t)}</b></a><div class="meta">${b.free?"Free":"₹"+b.p} · Class ${esc(b.c)}</div></div><button data-del="${b.id}">Remove</button></div>`).join(""):`<p class="note">No listings yet. <a href="#sell">Sell a book</a></p>`}</div>
   <button class="btn alt wide" id="logout"><svg class="i"><use href="#i-out"/></svg>Log out</button>`;
   el.innerHTML=head+menu+rest;
-  el.querySelectorAll("[data-pm]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.pm==="loc")openOb(locKnown()?2:1);else{$("themeBtn").click();drawProfile()}}));
+  el.querySelectorAll("[data-pm]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.pm==="loc")openOb(locKnown()?2:1);else if(b.dataset.pm==="anim"){if(!reducedOS()){toast("Animations are already on");return}setAnim(!animOn());toast(animOn()?"Animations on":"Animations off");if(animOn())playMascot();drawProfile()}else{$("themeBtn").click();drawProfile()}}));
   if($("logout"))$("logout").addEventListener("click",()=>{user=null;save("bw-user",null);toast("Logged out");route()})}
 addEventListener("scroll",()=>document.querySelector("header").classList.toggle("scrolled",scrollY>8),{passive:true});
 setTimeout(()=>{const s=$("splash");if(s){s.classList.add("out");setTimeout(()=>s.remove(),500)}},900);
-function playMascot(){const l=$("logo");if(!l||window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;l.classList.remove("mplay");void l.offsetWidth;l.classList.add("mplay");setTimeout(()=>l.classList.remove("mplay"),5600)}
+function playMascot(){const l=$("logo");if(!l||reducedOS()&&!animOn())return;l.classList.remove("mplay");void l.offsetWidth;l.classList.add("mplay");setTimeout(()=>l.classList.remove("mplay"),5600)}
 setTimeout(playMascot,1300);setInterval(()=>{if(!document.hidden)playMascot()},30000);
 $("logo").addEventListener("mouseenter",()=>{if(!$("logo").classList.contains("mplay"))playMascot()});
 function kid(o){const s=o.shirt||"var(--y)",sk=o.skin||"#f6c99a",hr=o.hair||"#2b1d14",f=o.girl;
@@ -485,10 +500,20 @@ function carryScene(){return `<svg class="carry-svg" viewBox="0 0 360 170" role=
   <g transform="translate(150 48)"><g class="walker">${kid({arms:"hold",bag:1})}<g class="stack"><g transform="translate(30 70)">${bookG("#4f8ef7",30,9)}</g><g transform="translate(30 61)">${bookG("#2bb3a3",28,9)}</g><g transform="translate(30 52)">${bookG("#ff7a59",26,9)}</g></g></g></g>
   <g transform="translate(205 40)"><g class="hh2">${heartP}</g></g></svg>`}
 function bagKid(msg,cta){return `<div class="empty bagkid"><svg viewBox="0 0 120 130" width="120" height="130" aria-hidden="true"><ellipse cx="60" cy="124" rx="34" ry="4" fill="#000" opacity=".08"/><g transform="translate(30 12)">${kid({arms:"wave",bag:1})}</g><g transform="translate(22 66)"><rect x="-2" y="-8" width="6" height="12" fill="#ff7a59"/><rect x="5" y="-11" width="6" height="15" fill="#4f8ef7"/></g></svg><p>${msg}</p>${cta||""}</div>`}
-function animateCounts(root){const els=root.querySelectorAll("[data-count]");if(!els.length)return;
+function animateCounts(root){const els=root.querySelectorAll("[data-count]");if(!els.length)return;if(!window.requestAnimationFrame){els.forEach(el=>el.textContent=(+el.dataset.count).toLocaleString("en-IN")+(el.dataset.suf||""));return}
   const run=()=>els.forEach(el=>{const to=+el.dataset.count,suf=el.dataset.suf||"",t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e).toLocaleString("en-IN")+suf;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
   if(!window.IntersectionObserver){run();return}const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();run()}},{threshold:.3});io.observe(root)}
+function walkLoad(){const dash=Array.from({length:9},(_,i)=>`M${i*28-28} 117 H${i*28-14}`).join(" ");
+  return `<div class="walkload" aria-hidden="true"><svg viewBox="0 0 90 122"><ellipse cx="45" cy="114" rx="22" ry="3" fill="#000" opacity=".08"/><g class="wl-road"><path d="${dash}" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(14 4)"><g class="walker">${kid({bag:1})}<g class="totebag"><path d="M40 84 L44 74 L48 84" fill="none" stroke="#7a4b2a" stroke-width="2" stroke-linejoin="round"/><rect x="38" y="78" width="5" height="12" rx="1" fill="#4f8ef7"/><rect x="43.5" y="75" width="5" height="15" rx="1" fill="#ff7a59"/><rect x="49" y="79" width="5" height="11" rx="1" fill="#2bb3a3"/><path d="M35 84 H57 L55 102 H37 Z" fill="#f5b82e"/><path d="M41 90 H51" stroke="#fff" stroke-width="2" opacity=".6"/></g></g></g><g transform="translate(70 16)"><g class="wl-heart"><path d="M0 6s-7-4-7-9a3.5 3.5 0 0 1 7-1 3.5 3.5 0 0 1 7 1c0 5-7 9-7 9z" fill="#e0245e"/></g></g></svg></div>`}
+document.querySelectorAll(".busy-in .bookload,.splash .bookload").forEach(el=>el.outerHTML=walkLoad());
 $("carryScene").innerHTML=carryScene();
+const reducedOS=()=>!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const animOn=()=>document.documentElement.classList.contains("anim-on");
+const setAnim=on=>{document.documentElement.classList.toggle("anim-on",on);save("bw-anim",on?"on":"off")};
+if(load("bw-anim",null)==="on")document.documentElement.classList.add("anim-on");
+setTimeout(()=>{let shown=false;try{shown=sessionStorage.getItem("bw-an")==="1"}catch(e){}if(!reducedOS()||load("bw-anim",null)||shown)return;try{sessionStorage.setItem("bw-an","1")}catch(e){}$("anudge").classList.add("on")},2500);
+$("anOn").addEventListener("click",()=>{setAnim(true);$("anudge").classList.remove("on");toast("Animations on");setTimeout(playMascot,400);route()});
+$("anOff").addEventListener("click",()=>{save("bw-anim","off");$("anudge").classList.remove("on")});
 const screens=["home","buy","sell","helpers","orders","profile","book","checkout","school","wishlist"];
 function route(){
   if(!prefs){prefs={a:0,sc:-1,c:"10",skipA:true,guest:true};save("bw-prefs",prefs)}
@@ -507,12 +532,22 @@ let draft={a:null,sc:null,t:""};
 const step=n=>{if(n===1&&$("schMsg"))$("schMsg").classList.remove("on");[1,2].forEach(i=>{$("ob"+i).classList.toggle("hide",i!==n);$("d"+i).classList.toggle("on",i<=n)});if(n===2)paintSchools()};
 function openOb(n){draft={a:prefs?.a??null,sc:prefs&&prefs.sc>=0?prefs.sc:null,t:"",lat:prefs?.lat??null,lon:prefs?.lon??null};$("obClass").value=me().c;$("ob").classList.add("on");paintAreas();step(n);document.querySelectorAll("#schType button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===""));$("schQ").value=""}
 const paintAreas=()=>{$("obAreas").innerHTML=areas.slice(0,8).map((a,i)=>`<button data-a="${i}" aria-pressed="${draft.a===i}">${esc(a.n)}</button>`).join("");$("locNext").disabled=draft.a===null};
+let showDemo=false;
+const iniOf=n=>String(n).split(/[\s,.]+/).filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join("")||String(n)[0];
+function schCard(s,nearest){const sel=draft.sc===s.i;return `<button class="sch2${sel?" sel":""}" data-s="${s.i}" aria-pressed="${sel}" style="--sc:${s.col}"><span class="crest">${esc(iniOf(s.n))}</span><span class="sbody"><b>${esc(s.n)}</b><span class="srow"><span class="dpill"><svg class="i"><use href="#i-pin"/></svg>${kmTxt(s.d)}</span><span class="stype ${s.t==="Govt"?"g":"p"}">${s.t==="Govt"?"Government":"Private"}</span>${s.real?"":`<span class="sboard">${esc(s.b)}</span>`}${nearest?`<span class="snear">Nearest</span>`:""}</span><small>${s.cnt?`${s.cnt} book${s.cnt>1?"s":""} listed`:"No books yet, be the first"}</small></span><span class="schk">${sel?'<svg class="i"><use href="#i-check"/></svg>':'<svg class="i"><use href="#i-chr"/></svg>'}</span></button>`}
 function paintSchools(){const q=$("schQ").value.trim().toLowerCase(),U=draft.lat!=null?{la:draft.lat,lo:draft.lon}:null;
   const A0={la:areas[draft.a??0].la,lo:areas[draft.a??0].lo};
-  const list=schools.map((s,i)=>({...s,i,d:(U||s.lat!=null)?hv(U||A0,schLL(s)):distA(draft.a??0,s.a,i+3),cnt:books.filter(b=>b.sc===i).length})).filter(s=>(!draft.t||s.t===draft.t)&&s.n.toLowerCase().includes(q)&&(!s.real||s.d<=6||s.i===draft.sc)).sort((x,y)=>(y.real?1:0)-(x.real?1:0)||x.d-y.d);
-  const nReal=list.filter(s=>s.real).length;
-  $("schIntro").textContent=nReal?`${nReal} real schools near you, nearest first, then Bukway's demo schools.`:`Government and private schools near ${areas[draft.a??0].n}, nearest first.`;
-  $("schList").innerHTML=list.length?list.map(s=>`<button class="sch" data-s="${s.i}" aria-pressed="${draft.sc===s.i}"><span class="ic"><svg class="i"><use href="#i-school"/></svg></span><div><b>${esc(s.n)}</b><small>${kmTxt(s.d)}${s.real?" · on map":" · "+esc(s.b)+" · demo"} · ${s.cnt} books listed</small></div><em class="${s.t==="Govt"?"g":""}">${s.t==="Govt"?"Govt":"Private"}</em></button>`).join("")+(nReal?`<p class="small">Real school names © OpenStreetMap contributors. Govt or private is guessed from the name.</p>`:""):`<p class="small">No school found. Try another name.</p>`;
+  const all=schools.map((s,i)=>({...s,i,d:(U||s.lat!=null)?hv(U||A0,schLL(s)):distA(draft.a??0,s.a,i+3),cnt:books.filter(b=>b.sc===i).length})).filter(s=>(!draft.t||s.t===draft.t)&&s.n.toLowerCase().includes(q));
+  const real=all.filter(s=>s.real&&(s.d<=6||s.i===draft.sc)).sort((x,y)=>x.d-y.d),demo=all.filter(s=>!s.real).sort((x,y)=>x.d-y.d);
+  const demoFar=real.length&&demo.length&&demo[0].d>50&&!demo.some(s=>s.i===draft.sc);
+  $("schIntro").textContent=real.length?`We found ${real.length} real school${real.length>1?"s":""} near you. Tap yours.`:`Government and private schools near ${areas[draft.a??0].n}. Tap yours.`;
+  let h="";
+  if(real.length)h+=`<div class="shead"><b>Schools near you</b><span>${real.length} found · OpenStreetMap</span></div>`+real.map((s,k)=>schCard(s,k===0)).join("");
+  if(demo.length){h+=`<div class="shead"><b>${real.length?"Bukway demo schools":"Schools near you"}</b><span>${real.length?"Sample schools in Delhi NCR":demo.length+" schools"}</span></div>`;
+    h+=demoFar&&!showDemo?`<button class="sshow" id="showDemo">Show ${demo.length} demo schools in Delhi NCR</button>`:demo.map((s,k)=>schCard(s,!real.length&&k===0)).join("")}
+  if(!real.length&&!demo.length)h=`<div class="snone"><b>No school found</b><span>Try another name or clear the filter.</span></div>`;
+  if(real.length)h+=`<p class="small" style="margin:8px 2px 0">Real school names © OpenStreetMap contributors. Government or private is guessed from the name.</p>`;
+  $("schList").innerHTML=h;if($("showDemo"))$("showDemo").addEventListener("click",()=>{showDemo=true;paintSchools()});
   $("schNext").disabled=draft.sc===null}
 function fetchSchools(la,lo){const near=()=>schools.filter(s=>s.real&&hv({la,lo},schLL(s))<=3.5).length;
   const cs=load("bw-rsc",[]);if(cs.some(c=>hv({la,lo},c)<1&&Date.now()-c.t<7*864e5))return Promise.resolve(near());
@@ -527,7 +562,7 @@ function fetchSchools(la,lo){const near=()=>schools.filter(s=>s.real&&hv({la,lo}
       const s={n:name.slice(0,70),t:gov?"Govt":"Private",a:best,b,col:schoolCols[hashS(id)%schoolCols.length],real:1,osm:id,lat,lon,addr:t["addr:suburb"]||t["addr:street"]||t["addr:city"]||""};schools.push(s);realS.push(s)});
     try{localStorage.setItem("bw-rs",JSON.stringify(realS))}catch(e){}fillSchSel();
     cs.push({la,lo,t:Date.now()});save("bw-rsc",cs.slice(-10));return near()})}
-const BOOKLOAD=`<div class="bookload" aria-hidden="true"><div class="bk"><i></i><i></i><i></i><i></i></div></div>`;
+const BOOKLOAD=walkLoad();
 const obMsg=(t,load)=>{const m=$("gpsMsg");m.innerHTML=(load?BOOKLOAD:"")+`<span>${esc(t)}</span>`;m.classList.toggle("on",!!t);m.classList.toggle("withload",!!load)};
 $("obAreas").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;draft.a=+b.dataset.a;draft.lat=draft.lon=null;obMsg("");paintAreas()});
 $("gps").addEventListener("click",()=>{obMsg("Finding your location…",1);

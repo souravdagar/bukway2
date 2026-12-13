@@ -25,7 +25,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes float{50%{transform:translateY(-10px) rotate(var(--r,0deg))}}
 @media(min-width:861px){body{padding-bottom:0}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){html:not(.anim-on) *,html:not(.anim-on) *::before,html:not(.anim-on) *::after{animation:none!important;transition:none!important}}
 .ob{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#fff3b5,#fffdf4 60%);color:#22201a;overflow:auto;display:none}
 .ob.on{display:block}
 .ob .in{max-width:480px;margin:0 auto;padding:26px 18px 40px}
@@ -568,7 +568,7 @@ body{padding-bottom:104px}
 @keyframes mLeg2{to{transform:translateY(-3px)}}
 @keyframes mBlink{0%,48%,52%,100%{transform:scaleY(1)}50%{transform:scaleY(.1)}}
 @media(max-width:860px){.logo{min-width:130px}}
-@media (prefers-reduced-motion:reduce){.mascot{display:none}.bk i{animation:none}}
+@media (prefers-reduced-motion:reduce){html:not(.anim-on) .mascot{display:none}html:not(.anim-on) .bk i{animation:none}}
 
 /* animated scenes */
 .kid .kl,.kid .kr,.k-wave,.k-eyes,.tree,.sprout,.hb,.hh,.hh2,.stack,.walker,.kid-j,.kid-s,.leaf,.cloud,.bush{transform-box:fill-box}
@@ -619,3 +619,53 @@ body{padding-bottom:104px}
 .bagkid p{margin:0;font-weight:700}
 @media(max-width:860px){.eco-in{grid-template-columns:minmax(0,1fr);padding:18px}.eco-svg{order:-1}.eco-stats b{font-size:19px}}
 .eco .tag svg{width:13px;height:13px;fill:currentColor;vertical-align:-2px}
+
+#anudge{position:fixed;left:12px;right:12px;bottom:84px;max-width:440px;margin:0 auto;background:var(--card);border:1.5px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:14px;z-index:66;display:none;gap:12px;align-items:center}
+#anudge.on{display:flex}#anudge>div:last-child{flex:1;padding-right:30px}#anudge .btn{min-height:42px;padding:8px 14px}
+@media(max-width:860px){#anudge{bottom:calc(96px + env(safe-area-inset-bottom))}}
+@media(min-width:861px){#anudge{bottom:20px;left:auto;right:20px}}
+
+.busy{position:fixed;inset:0;z-index:95;background:rgba(20,18,10,.35);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center}
+.busy.on{display:flex;animation:fade .2s ease}
+.busy-in{display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--card);border-radius:22px;padding:24px 30px;box-shadow:var(--sh);animation:up .25s ease}
+.busy-in .bookload{transform:scale(1.4);margin:8px 0}
+.busy-in span{font-weight:800}
+
+.walkload{width:48px;height:66px;flex:none}
+.walkload svg{width:100%;height:100%;display:block;overflow:hidden}
+.splash .walkload,.busy-in .walkload{width:84px;height:114px}
+.wl-road{animation:wlroad .9s linear infinite}
+@keyframes wlroad{to{transform:translateX(-28px)}}
+.totebag{transform-box:fill-box;transform-origin:50% 0;animation:swing .45s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(9deg)}to{transform:rotate(-9deg)}}
+.wl-heart{transform-box:fill-box;animation:heartFloat 2.4s ease-in-out infinite}
+.walkload .walker{transform-box:fill-box}
+
+.schools{display:grid;gap:8px;max-height:56vh;overflow:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 4px 2px;position:sticky;top:0;background:#fff;z-index:1}
+.shead b{font:800 15px "Nunito Sans",sans-serif;color:#22201a}.shead span{font-size:12px;color:#77705c;font-weight:700}
+.sch2{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1.5px solid #efe5c2;background:#fff;border-radius:16px;padding:12px;color:#22201a;transition:border-color .2s,transform .15s,box-shadow .2s;animation:up .35s ease both}
+.sch2:hover{border-color:var(--sc);transform:translateY(-2px);box-shadow:0 8px 20px rgba(120,100,30,.12)}
+.sch2.sel{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 7%,#fff);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 18%,transparent)}
+.crest{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--sc);color:#fff;font:800 17px "Baloo 2",sans-serif;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.sbody{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.sbody b{font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sbody small{color:#77705c;font-size:12.5px;font-weight:600}
+.srow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.dpill{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:800;background:#fff3c4;color:#22201a;padding:2px 8px 2px 5px;border-radius:99px}
+.dpill svg{width:13px;height:13px}
+.stype,.sboard,.snear{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:99px}
+.stype.g{background:#e3f1e6;color:#1f6b3a}.stype.p{background:#e8eefc;color:#2a4b9b}
+.sboard{background:#f3efe2;color:#5e574a}
+.snear{background:#22201a;color:#ffe27a}
+.schk{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;flex:none;color:#b9b19a}
+.sch2.sel .schk{background:var(--sc);color:#fff}
+.schk svg{width:17px;height:17px}
+.sshow{width:100%;min-height:46px;border:1.5px dashed #d9cfa8;background:#fffbea;border-radius:14px;font-weight:800;color:#22201a}
+.snone{display:flex;flex-direction:column;align-items:center;gap:2px;padding:24px;color:#77705c}.snone b{color:#22201a}
+
+.farnote{grid-column:1/-1;display:flex;gap:10px;align-items:center;background:var(--yl);border-radius:14px;padding:10px 14px;font-weight:700;font-size:14px}
+.farnote svg{flex:none}
+@media(max-width:860px){html{scroll-padding-bottom:130px}}
+input[type=file]{width:100%;max-width:100%;font-size:14px}
+.avheart{background:light-dark(#ffe6ee,#3a1622);color:#e0245e}
