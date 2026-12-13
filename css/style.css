@@ -311,3 +311,17 @@ a.lb-row{text-decoration:none;transition:background .2s}a.lb-row:hover{backgroun
 .badges{display:flex;flex-wrap:wrap;gap:8px}
 .badge{display:inline-flex;gap:5px;align-items:center;padding:6px 10px;border-radius:99px;font-size:13px;font-weight:800;border:1.5px dashed var(--line);color:var(--soft)}
 .badge.on{border:1.5px solid var(--y);background:var(--yl);color:var(--ink)}.badge svg{width:15px;height:15px}
+
+.qtip{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--yl);border:1.5px dashed var(--y);border-radius:14px;padding:10px 12px;margin-bottom:12px;min-height:48px}
+.qf{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
+.qf-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.qf-h span{font-size:12px;font-weight:800;color:var(--soft)}
+.qf-bar{height:5px;border-radius:3px;background:var(--line);margin-bottom:10px;overflow:hidden}
+.qf-bar i{display:block;height:100%;background:var(--y);border-radius:3px;transition:width .3s}
+.drop .qf h3{color:var(--ink);font-size:14px}
+.chip.mine{background:var(--y);color:var(--accInk);border-color:var(--y)}
+.qneed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.qneed button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:72px;transition:border-color .2s,transform .15s}
+.qneed button:hover{border-color:var(--ink);transform:translateY(-2px)}
+.qneed small{color:var(--soft);font-weight:700}
+.qback{background:none;border:0;font-weight:800;text-decoration:underline;min-height:40px;padding:0;color:var(--soft)}
