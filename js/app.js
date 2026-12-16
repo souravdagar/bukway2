@@ -77,14 +77,15 @@ const locKnown=()=>!!prefs&&!prefs.skipA&&!prefs.guest;
 const me=()=>({a:prefs?.a??0,sc:prefs?.sc??-1,c:user?.c||prefs?.c||"10"});
 const hasSch=()=>me().sc>=0;
 const pal=["#4f8ef7","#2bb3a3","#ff7a59","#8b6cf0","#f5b82e","#3fae6a","#ef5a8f","#2a3550"];
-function cover(b){
+const okImg=u=>typeof u==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
+function cover(b){if(b.photos&&b.photos.length&&okImg(b.photos[0]))return `<img class="cv ph" src="${b.photos[0]}" alt="">`;
   const v=b.id%4,bg=pal[Math.abs(b.id)%8],lt=bg==="#f5b82e",fg=lt?"#22201a":"#fff";
   const words=String(b.t).split(" "),lines=[];let cur="";
   for(const w of words){if((cur+" "+w).trim().length>11&&cur){lines.push(cur);cur=w}else cur=(cur+" "+w).trim()}
   if(cur)lines.push(cur);
   const L=lines.slice(0,4),fs=L.some(l=>l.length>9)?15:17,lab=b.notes?"NOTES":"CLASS "+esc(b.c);
   const pat=v===0?`<rect y="118" width="120" height="42" fill="#000" opacity=".2"/>`:v===1?`<rect x="6" y="6" width="108" height="148" fill="none" stroke="${fg}" stroke-opacity=".6" stroke-width="1.5"/>`:v===2?`<circle cx="104" cy="140" r="34" fill="#fff" opacity=".22"/><circle cx="104" cy="140" r="18" fill="#fff" opacity=".35"/>`:`<path d="M0 132 L120 102 L120 112 L0 142Z M0 146 L120 116 L120 126 L0 156Z" fill="#000" opacity=".16"/>`;
-  return `<svg class="cv" viewBox="0 0 120 160" role="img" aria-label="${esc(b.pub+" "+b.t)} cover"><rect width="120" height="160" fill="${bg}"/><rect width="7" height="160" fill="#000" opacity=".14"/>${pat}<text x="12" y="22" font-size="9" font-weight="800" fill="${fg}" opacity=".85" font-family="Nunito Sans,sans-serif">${esc(String(b.pub).toUpperCase().slice(0,20))}</text><g font-family="Baloo 2,sans-serif" font-weight="800" font-size="${fs}" fill="${fg}">${L.map((l,i)=>`<text x="12" y="${48+i*(fs+2)}">${esc(l)}</text>`).join("")}</g><text x="12" y="146" font-size="12" font-weight="800" fill="${fg}" font-family="Nunito Sans,sans-serif">${lab}</text><text x="12" y="${48+L.length*(fs+2)+2}" font-size="9" font-weight="700" fill="${fg}" opacity=".8" font-family="Nunito Sans,sans-serif">${esc(b.b)}</text></svg>`;
+  return `<svg class="cv" viewBox="0 0 120 160" aria-hidden="true" focusable="false"><rect width="120" height="160" fill="${bg}"/><rect width="7" height="160" fill="#000" opacity=".14"/>${pat}<text x="12" y="22" font-size="9" font-weight="800" fill="${fg}" opacity=".85" font-family="Nunito Sans,sans-serif">${esc(String(b.pub).toUpperCase().slice(0,20))}</text><g font-family="Baloo 2,sans-serif" font-weight="800" font-size="${fs}" fill="${fg}">${L.map((l,i)=>`<text x="12" y="${48+i*(fs+2)}">${esc(l)}</text>`).join("")}</g><text x="12" y="146" font-size="12" font-weight="800" fill="${fg}" font-family="Nunito Sans,sans-serif">${lab}</text><text x="12" y="${48+L.length*(fs+2)+2}" font-size="9" font-weight="700" fill="${fg}" opacity=".8" font-family="Nunito Sans,sans-serif">${esc(b.b)}</text></svg>`;
 }
 const distA=(ai,bi,seedN)=>{if(ai===bi)return .4+(seedN%7)/10;const A=areas[ai],B=areas[bi],r=Math.PI/180,x=(B.lo-A.lo)*r*Math.cos((A.la+B.la)*r/2),y=(B.la-A.la)*r;return Math.sqrt(x*x+y*y)*6371};
 const km=b=>{if(prefs&&prefs.lat!=null&&!prefs.guest){const B=areas[b.a];return hv({la:prefs.lat,lo:prefs.lon},{la:B.la,lo:B.lo})+(b.id%5)/10}return distA(me().a,b.a,b.id)};
@@ -98,7 +99,7 @@ const opt=(arr,all,idx)=>(all?`<option value="">${all}</option>`:"")+arr.map((v,
 $("fClass").innerHTML=opt(classes,"All classes");$("fBoard").innerHTML=opt(boards,"All boards");const fillSchSel=()=>{$("fSchool").innerHTML=opt(schools.map(s=>s.n),"All schools",1)};fillSchSel();$("fCond").innerHTML=opt(conds,"Any condition");
 $("sClass").innerHTML=opt(classes);$("sBoard").innerHTML=opt(boards);$("sCond").innerHTML=opt(conds);$("obClass").innerHTML=opt(classes);
 const bInfo={"CBSE":["CBSE","Central board, NCERT books"],"ICSE":["ICSE","Council board, Selina and more"],"UP Board":["UP","Uttar Pradesh state board"],"Bihar Board":["BR","Bihar state board"],"MP Board":["MP","Madhya Pradesh state board"],"Rajasthan Board":["RJ","Rajasthan state board"],"Haryana Board":["HR","Haryana state board"],"NIOS":["NIOS","Open schooling"]};
-$("homeBoards").innerHTML=boards.map((b,i)=>{const n=books.filter(x=>x.b===b).length,[ab,sub]=bInfo[b]||[b.slice(0,3),""];return `<button class="bcard" data-board="${esc(b)}" style="--bc:${pal[i%pal.length]};animation-delay:${i*50}ms"><span class="bbadge">${esc(ab)}</span><b>${esc(b)}</b><small>${esc(sub)}</small><span class="bfoot">${n?n+" books":"Coming soon"}<svg class="i"><use href="#i-chr"/></svg></span></button>`}).join("");
+$("homeBoards").innerHTML=boards.map((b,i)=>{const n=books.filter(x=>x.b===b).length,[ab,sub]=bInfo[b]||[b.slice(0,3),""];return `<button class="bcard" data-board="${esc(b)}" style="--bc:${pal[i%pal.length]};animation-delay:${i*50}ms"><span class="bbadge">${esc(ab)}</span><b>${esc(b)}</b><small>${esc(sub)}</small><span class="bfoot">${n?n+(n===1?" book":" books"):"Coming soon"}<svg class="i"><use href="#i-chr"/></svg></span></button>`}).join("");
 {const sc=$("homeBoards"),upd=()=>{$("bPrev").disabled=sc.scrollLeft<8;$("bNext").disabled=sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-8};
   const go=d=>sc.scrollBy({left:d*Math.max(220,sc.clientWidth*.8),behavior:"smooth"});
   $("bPrev").addEventListener("click",()=>go(-1));$("bNext").addEventListener("click",()=>go(1));
@@ -112,7 +113,7 @@ function drawBuy(){
   if(!list.length&&dist<9999){const far=books.filter(b=>smartMatch(b,words)&&(!c||b.c===c)&&(!bd||b.b===bd)&&(sc===""||b.sc==sc)&&(!k||b.k===k)&&(!st.school||b.sc===me().sc)&&(!st.set||b.set)&&(!st.notes||b.notes)&&(!st.free||b.free)).sort(near);
     if(far.length){$("count").textContent=far.length+" books farther away";$("buyGrid").innerHTML=`<div class="farnote"><svg class="i"><use href="#i-truck"/></svg><span>Nothing within ${dist} km, so here are the closest books farther away. Doorstep delivery brings them to you.</span></div>`+far.map(card).join("");return}}
   $("count").textContent=list.length+" books";
-  $("buyGrid").innerHTML=list.length?list.map(card).join(""):bagKid("No books match yet. Try clearing a filter or searching another name.",`<button class="btn" id="clearAll2">Clear all filters</button>`);
+  $("buyGrid").innerHTML=list.length?list.map(card).join(""):bagKid("No books match yet. Post a wanted request and we'll alert you when a senior lists it.",`<div class="pass-b" style="justify-content:center"><button class="btn" data-wantnew="${esc($("q").value)}">Post a wanted request</button><button class="btn alt" id="clearAll2">Clear all filters</button></div>`);
   if($("clearAll2"))$("clearAll2").addEventListener("click",()=>{clearF();drawBuy()});
 }
 function drawHeader(){applyTheme();const u=me();if(!locKnown()){$("locName").textContent="Set location";$("locSch").textContent="Find books near you"}else{$("locName").textContent=areas[u.a].n+(u.a===8?"":", Delhi NCR");$("locSch").textContent=hasSch()?schools[u.sc].n:"Pick your school"}paintWCount()}
@@ -121,13 +122,13 @@ function drawHome(){
   $("heroT").textContent=s?"Your seniors' books, at half the price":"School books from seniors near you";
   $("heroP").textContent=s?`Buy, sell or get free books from ${s.n} and around ${areas[u.a].n}.`:"Buy at half price, sell to juniors, or get books free.";
   $("heroPillT").textContent=s?`${s.n} · Class ${u.c}`:locKnown()?`${areas[u.a].n} · Pick your school`:"Set your location";
-  const lk=locKnown();$("locCard").classList.toggle("hide",lk);$("homeQF").classList.toggle("hide",!lk);$("leaderWrap").classList.toggle("hide",!lk);$("passOn").classList.toggle("hide",!lk);
+  const lk=locKnown();$("heroPill").classList.toggle("hide",!lk);$("locCard").classList.toggle("hide",lk);$("homeQF").classList.toggle("hide",!lk);$("leaderWrap").classList.toggle("hide",!lk);$("passOn").classList.toggle("hide",!lk);
   $("heroChips").innerHTML=`<a href="#buy" data-go="myclass"><svg class="i"><use href="#i-book"/></svg>Class ${esc(u.c)} books</a><a href="#buy" data-go="free"><svg class="i"><use href="#i-gift"/></svg>Free books</a><a href="#buy" data-go="notes"><svg class="i"><use href="#i-pen"/></svg>Notes</a><a href="#buy" data-go="set"><svg class="i"><use href="#i-layers"/></svg>Full sets</a>`;
   bindGo($("heroChips"));
   $("heroStats").innerHTML=s?`<a href="#buy" data-go="school"><b>${schBooks.filter(b=>!b.free).length}</b> from your school</a><span>·</span><a href="#buy" data-go="free"><b>${books.filter(b=>b.free&&km(b)<=10).length}</b> free nearby</a><span>·</span><a href="#helpers"><b>${schHelp.length}</b> seniors helping</a>`:`<a href="#buy" data-go="all"><b>${books.filter(b=>km(b)<=10).length}</b> books within 10 km</a><span>·</span><a href="#helpers"><b>${helpers.length}</b> seniors giving free</a>`;
   bindGo($("heroStats"));
   const pickBooks=(schBooks.length?schBooks:books).slice().sort(near).slice(0,3);
-  $("heroStack").innerHTML=pickBooks.map(cover).join("");$("events").innerHTML=s?eventsHtml(u.sc):"";$("events").classList.toggle("hide",!s);$("hsHeroes").innerHTML=heroesHtml();$("ecoScene").innerHTML=ecoScene();bindGo($("ecoScene"));animateCounts($("ecoScene"));drawHomeQF();$("passOn").innerHTML=passOnHtml();$("leader").innerHTML=leaderHtml();
+  $("heroStack").innerHTML=pickBooks.map(cover).join("");$("events").innerHTML=s?eventsHtml(u.sc):"";$("events").classList.toggle("hide",!s);$("hsHeroes").innerHTML=heroesHtml();$("askRow").innerHTML=askRowHtml();$("ecoScene").innerHTML=ecoScene();bindGo($("ecoScene"));animateCounts($("ecoScene"));drawHomeQF();$("passOn").innerHTML=passOnHtml();$("leader").innerHTML=leaderHtml();
   $("pickSchool").classList.toggle("hide",!!s||!locKnown());$("schLink").classList.toggle("hide",!s);if(s)$("schLink").href="#school-"+u.sc;$("mySchoolRows").classList.toggle("hide",!s);$("mySchoolRows2").classList.toggle("hide",!s);
   if(s){$("fromSch").textContent=`From ${s.n}`;$("hsSchool").innerHTML=schBooks.sort(near).map(card).join("")||`<div class="empty">No books from your school yet. Be the first to <a href="#sell">sell one</a>.</div>`;
     $("hsHelp").innerHTML=helpers.slice().sort((a,b)=>(b.sc===u.sc)-(a.sc===u.sc)||distA(u.a,schools[a.sc].a,a.id)-distA(u.a,schools[b.sc].a,b.id)).slice(0,6).map(hcard).join("")}
@@ -153,7 +154,7 @@ function drawBook(id){
   const notes=same.filter(x=>x.notes).slice(0,8),others=same.filter(x=>!x.notes).slice(0,10);
   const help=helpers.filter(h=>h.sc===b.sc).slice(0,3),yourSchool=b.sc===me().sc;
   el.innerHTML=`<a class="back" href="#buy"><svg class="i"><use href="#i-back"/></svg>Back to books</a>
-  <div class="pd"><div><div class="shot">${cover(b)}</div><div class="thumbs"><span>Cover</span><span>Back</span><span>Inside</span><span>Index</span></div><p class="note" style="text-align:center;margin-top:8px">Demo cover. Real listings show the seller's photos.</p></div>
+  <div class="pd"><div><div class="shot" id="shotMain">${cover(b)}</div>${b.photos&&b.photos.length?`<div class="thumbs real">${b.photos.filter(okImg).map((p,i)=>`<button class="tb${i?"":" on"}" data-tb="${i}" aria-label="Photo ${i+1}"><img src="${p}" alt=""></button>`).join("")}</div><p class="note" style="text-align:center;margin-top:8px">Photos by the seller. Tap to see each one.</p>`:`<div class="thumbs"><span>Cover</span><span>Back</span><span>Inside</span><span>Index</span></div><p class="note" style="text-align:center;margin-top:8px">Demo cover. Real listings show the seller's photos.</p>`}</div>
   <div><div class="meta">${esc(b.s)} · Class ${esc(b.c)} · ${esc(b.b)}</div><h1>${esc(b.pub)} ${esc(b.t)}</h1>
   <div class="price">${priceHtml(b)}</div>
   <div class="facts"><button class="wlb ${wOn(b.id)?"on":""}" data-wish="${b.id}" aria-pressed="${wOn(b.id)}"><svg class="i"><use href="#i-bookmark"/></svg><span>${wOn(b.id)?"Saved":"Save"}</span></button>${yourSchool?'<span class="tag k">From your school</span>':""}<span class="tag">${kmTxt(km(b))} away</span>${b.set?'<span class="tag">Full set</span>':""}${b.notes?'<span class="tag">Notes</span>':""}<span class="tag">Pickup or delivery</span></div>
@@ -182,9 +183,10 @@ function drawCheckout(id){
     <p class="note" style="margin-top:10px">Demo: no real order or payment is made.</p>
   </div></div>`;
   const w=()=>ways[+el.querySelector("input[name=way]:checked").value];
-  const upd=()=>{const x=w();$("bill").innerHTML=`<div><span>Book price</span><span>${b.free?"Free":"₹"+b.p}</span></div><div><span>Platform fee</span><span>₹${plat}</span></div><div><span>${x.t}</span><span>${x.f?"₹"+x.f:"Free"}</span></div><div class="t"><span>Total</span><span>₹${b.p+plat+x.f}</span></div>`};
+  const fee=x=>credit()>0&&x.f>0?0:x.f;
+  const upd=()=>{const x=w(),f=fee(x),cr=credit()>0&&x.f>0;$("bill").innerHTML=`<div><span>Book price</span><span>${b.free?"Free":"₹"+b.p}</span></div><div><span>Platform fee</span><span>₹${plat}</span></div><div><span>${x.t}</span><span>${cr?`<s>₹${x.f}</s> <b class="freetag">Free · invite reward</b>`:x.f?"₹"+x.f:"Free"}</span></div><div class="t"><span>Total</span><span>₹${b.p+plat+f}</span></div>`};
   upd();el.querySelectorAll("input[name=way]").forEach(r=>r.addEventListener("change",upd));
-  $("place").addEventListener("click",()=>{if(gateFn("place",u18?"Sending to your parent…":"Placing your order…",1000,()=>$("place").click()))return;const x=w();orders.unshift({id:Date.now(),b:b.id,way:x.t,tot:b.p+plat+x.f,pay:el.querySelector("input[name=pay]:checked").value,step:u18?0:1,don:b.free&&b.don?b.don:0});save("bw-orders",orders);location.hash="orders";if(b.free&&b.don)setTimeout(()=>thanks(b.don),150)});
+  $("place").addEventListener("click",()=>{if(gateFn("place",u18?"Sending to your parent…":"Placing your order…",1000,()=>$("place").click()))return;const x=w(),usedCr=credit()>0&&x.f>0;if(usedCr)setCredit(credit()-1);orders.unshift({id:Date.now(),b:b.id,way:x.t,tot:b.p+plat+(usedCr?0:x.f),pay:el.querySelector("input[name=pay]:checked").value,step:u18?0:1,don:b.free&&b.don?b.don:0});save("bw-orders",orders);location.hash="orders";if(b.free&&b.don)setTimeout(()=>thanks(b.don),150)});
 }
 const gateHtml=(t,why)=>`<div class="gate"><div class="av"><svg class="i"><use href="#i-user"/></svg></div><h2>${t}</h2><p class="note" style="margin-bottom:16px">${why}</p><button class="btn" data-login>Log in with phone</button></div>`;
 function drawOrders(){
@@ -224,7 +226,8 @@ document.querySelectorAll(".searchbox").forEach(box=>{
   const inp=box.querySelector("input"),drop=box.querySelector(".drop"),home=box.dataset.box==="home";let qf={};
   const quick=()=>{const recent=load("bw-recent",[]);
     let h=!hasSch()?`<button class="qtip" data-qschool><svg class="i"><use href="#i-school"/></svg><span><b>Pick your school</b> to see your seniors' books first</span></button>`:"";
-    h+=qfBody(qf);
+    if(qfMode){h+=qfBody(qf)+`<button class="qback" data-qclose>Close quick finder</button>`;return h}
+    h+=`<button class="qfopen" data-openqf><span class="qfi"><svg class="i"><use href="#i-sliders"/></svg></span><span><b>Quick finder</b><small>Find your books in 3 taps: class, board, what you need</small></span><svg class="i"><use href="#i-chr"/></svg></button>`;
     if(recent.length)h+=`<h3>Recent searches</h3><div class="chips">${recent.map(r=>`<button class="chip" data-p="${esc(r)}">${esc(r)}</button>`).join("")}</div>`;
     h+=`<h3>Popular</h3><div class="chips">${popular.map(p=>`<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>`;return h};
   const fill=()=>{const raw=inp.value.trim(),q=raw.toLowerCase();
@@ -232,15 +235,22 @@ document.querySelectorAll(".searchbox").forEach(box=>{
     const ws=normQ(q),hits=books.filter(b=>smartMatch(b,ws)).sort(near).slice(0,6);
     const num=(q.match(/\d+/)||[])[0],cm=classes.filter(c=>c===num||("class "+c).startsWith(q)),bm=boards.filter(b=>b.toLowerCase().includes(q));
     drop.innerHTML=(cm.length||bm.length?`<div class="chips">${cm.map(c=>`<button class="chip" data-c="${c}">Class ${c}</button>`).join("")}${bm.map(b=>`<button class="chip" data-b="${esc(b)}">${esc(b)}</button>`).join("")}</div>`:"")+(hits.length?hits.map(b=>`<button class="sug" data-id="${b.id}">${cover(b)}<span>${esc(b.pub)} ${esc(b.t)}<br><small>Class ${esc(b.c)} · ${esc(b.b)} · ${b.free?"Free":"₹"+b.p}</small></span><small>${kmTxt(km(b))}</small></button>`).join(""):`<p class="note" style="padding:8px 2px">No exact match. Clear the search box to use the quick finder.</p>`)+`<button class="sug" data-p="${esc(raw)}"><b>See all results for "${esc(raw)}"</b></button>`};
-  const open=()=>{fill();drop.classList.add("on")};
+  let qfMode=false;const qb=box.querySelector(".qfbtn");
+  const setQB=()=>{const on=qfMode&&drop.classList.contains("on");qb.classList.toggle("on",on);qb.setAttribute("aria-expanded",on)};
+  const open=()=>{if(inp.value.trim())qfMode=false;fill();drop.classList.add("on");setQB()};
+  qb.addEventListener("mousedown",e=>e.preventDefault());
+  qb.addEventListener("click",()=>{drop.classList.remove("on");qfMode=false;setQB();inp.blur();openQFModal()});
+  document.addEventListener("click",e=>{if(!box.contains(e.target)&&drop.classList.contains("on")){drop.classList.remove("on");qfMode=false;setQB()}});
   inp.addEventListener("focus",open);inp.addEventListener("input",open);
   drop.addEventListener("mousedown",e=>e.preventDefault());
   drop.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
     if(t.dataset.qc!==undefined){qf.c=t.dataset.qc;fill();return}
     if(t.dataset.qb!==undefined){qf.b=t.dataset.qb;fill();return}
     if(t.hasAttribute("data-qchange")){qf={manual:1};fill();return}
+    if(t.hasAttribute("data-openqf")){drop.classList.remove("on");qfMode=false;setQB();inp.blur();openQFModal();return}
+    if(t.hasAttribute("data-qclose")){qfMode=false;drop.classList.remove("on");setQB();return}
     if(t.hasAttribute("data-qback")){qf.manual=1;delete qf.auto;if(qf.b!==undefined)delete qf.b;else delete qf.c;fill();return}
-    drop.classList.remove("on");inp.blur();
+    drop.classList.remove("on");qfMode=false;setQB();inp.blur();
     if(t.hasAttribute("data-qschool")){openOb(prefs&&!prefs.skipA?2:1);return}
     if(t.dataset.qn){const k=t.dataset.qn,c=qf.c,bd=qf.b;qf={};if(home)inp.value="";applyQF(c,bd,k);return}
     if(t.dataset.id){if(home)inp.value="";location.hash="book-"+t.dataset.id;return}
@@ -250,10 +260,10 @@ document.querySelectorAll(".searchbox").forEach(box=>{
   box.querySelector(".sbtn").addEventListener("mousedown",e=>e.preventDefault());
   box.querySelector(".sbtn").addEventListener("click",e=>{e.preventDefault();go()});
   inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go()}if(e.key==="Escape"){drop.classList.remove("on");inp.blur()}});
-  inp.addEventListener("blur",()=>setTimeout(()=>drop.classList.remove("on"),150));
+  inp.addEventListener("blur",()=>setTimeout(()=>{if(!qfMode){drop.classList.remove("on");setQB()}},150));
 });
 const modal=$("modal"),sheet=$("sheet");const closeM=()=>{modal.classList.remove("on");if(onCancel){const f=onCancel;onCancel=null;f()}};let onCancel=null;
-const openM=html=>{sheet.innerHTML=`<button class="x" aria-label="Close">×</button>`+html;modal.classList.add("on");sheet.scrollTop=0};
+const openM=html=>{sheet.classList.remove("qfsheet");sheet.innerHTML=`<button class="x" aria-label="Close">×</button>`+html;modal.classList.add("on");sheet.scrollTop=0};
 modal.addEventListener("click",e=>{if(e.target===modal||e.target.closest(".x"))closeM()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("on"))closeM()});
 function requireLogin(next,title,cancel){
@@ -262,7 +272,7 @@ function requireLogin(next,title,cancel){
   openM(`<h2 id="mTitle">${esc(title||"Log in to continue")}</h2><p class="note" style="margin-bottom:12px">Quick login with your phone. No password.</p><div class="panel" id="lg">
     <div id="lg1"><label class="f" for="lph">Mobile number</label><div class="inline"><span>+91</span><input type="tel" id="lph" inputmode="numeric" maxlength="10" placeholder="98765 43210"></div></div>
     <div id="lgOtp" class="hide"><label class="f" for="lotp">4-digit code</label><input type="text" id="lotp" inputmode="numeric" maxlength="4" placeholder="••••"><p class="small" style="margin-top:6px">Demo: no SMS is sent. Use code 1234.</p></div>
-    <div id="lg2" class="hide" style="display:grid;gap:12px"><div><label class="f" for="lnm">Your name</label><input type="text" id="lnm" placeholder="Aarav"></div><div class="seg"><button id="lrS" aria-pressed="true">I'm a student</button><button id="lrP" aria-pressed="false">I'm a parent</button></div><div><label class="f" for="lcl" id="lclL">Class this year</label><select id="lcl">${opt(classes)}</select></div><label class="chk" id="lu18Row"><input type="checkbox" id="lu18" checked> I'm under 18</label><div id="lparBox"><label class="f" for="lpar">Parent's mobile number</label><input type="tel" id="lpar" inputmode="numeric" maxlength="10" placeholder="Parent approves orders and calls"></div></div>
+    <div id="lg2" class="hide" style="display:grid;gap:12px"><div><label class="f" for="lnm">Your name</label><input type="text" id="lnm" placeholder="Aarav"></div><div class="seg"><button id="lrS" aria-pressed="true">I'm a student</button><button id="lrP" aria-pressed="false">I'm a parent</button></div><div><label class="f" for="lcl" id="lclL">Class this year</label><select id="lcl">${opt(classes)}</select></div><div><label class="f" for="linv">Friend's invite code (optional)</label><input type="text" id="linv" placeholder="AARAV42" autocapitalize="characters" maxlength="10"></div><label class="chk" id="lu18Row"><input type="checkbox" id="lu18" checked> I'm under 18</label><div id="lparBox"><label class="f" for="lpar">Parent's mobile number</label><input type="tel" id="lpar" inputmode="numeric" maxlength="10" placeholder="Parent approves orders and calls"></div></div>
     <div class="msg" id="lmsg"></div><button class="btn wide" id="lgo">Send code</button><button class="skip2" id="lskip">Skip for now</button></div>`);
   $("lcl").value=me().c;$("lph").focus();$("lskip").addEventListener("click",closeM);
   const msg=t=>{$("lmsg").textContent=t;$("lmsg").classList.toggle("on",!!t)};
@@ -274,7 +284,7 @@ function requireLogin(next,title,cancel){
     if(stage===1){if($("lotp").value!=="1234")return msg("Wrong code. In this demo the code is 1234.");if(gateFn("lgo","Checking your code…",700,()=>$("lgo").click()))return;msg("");$("lg1").classList.add("hide");$("lgOtp").classList.add("hide");$("lg2").classList.remove("hide");$("lgo").textContent="Continue";stage=2;$("lnm").focus();return}
     const n=$("lnm").value.trim(),u18=role==="student"&&$("lu18").checked,par=$("lpar").value.replace(/\D/g,"");
     if(!n)return msg("Please enter your name.");if(u18&&!/^[6-9]\d{9}$/.test(par))return msg("Students under 18 need a parent's 10-digit number.");
-    user={n,ph,role,c:$("lcl").value,u18,par};save("bw-user",user);prefs={...(prefs||{a:0,sc:-1}),c:user.c,cSet:true};save("bw-prefs",prefs);
+    user={n,ph,role,c:$("lcl").value,u18,par};{const ic=($("linv").value||"").trim().toUpperCase();if(ic){setTimeout(()=>applyInvite(ic),900)}}save("bw-user",user);prefs={...(prefs||{a:0,sc:-1}),c:user.c,cSet:true};save("bw-prefs",prefs);
     onCancel=null;modal.classList.remove("on");drawHome();next()});
 }
 function quickView(id){const b=byId(id);
@@ -298,6 +308,9 @@ function openReq(hid){const h=helpers.find(x=>x.id===hid);
 const refresh=()=>{const h=location.hash.slice(1).split("-")[0];if(h==="helpers")drawHelpers();if(h==="orders")drawOrders();if(h==="home"||!h)drawHome();if(h==="book")drawBook(+location.hash.split("-")[1])};
 document.addEventListener("click",e=>{const t=e.target;
   const wb=t.closest("[data-wish]");if(wb){e.preventDefault();toggleWish(+wb.dataset.wish,wb);return}
+  const tb=t.closest("[data-tb]");if(tb){const bk=byId(+location.hash.split("-")[1]),i=+tb.dataset.tb;if(bk&&bk.photos&&okImg(bk.photos[i])){$("shotMain").innerHTML=`<img class="cv ph" src="${bk.photos[i]}" alt="Photo ${i+1}">`;document.querySelectorAll("[data-tb]").forEach(x=>x.classList.toggle("on",x===tb))}return}
+  const wn=t.closest("[data-wantnew]");if(wn){openWantForm(wn.dataset.wantnew||"");return}
+  const hv2=t.closest("[data-have]");if(hv2){haveIt(+hv2.dataset.have);return}
   const ps=t.closest("[data-pass]");if(ps){$("pnudge").classList.remove("on");passSheet(ps.dataset.pass);return}
   const lv=t.closest("[data-love]");if(lv){toggleLove(+lv.dataset.love,lv);return}
   const nt=t.closest("[data-note]");if(nt){$("tyMsg").textContent=`Your note "${nt.dataset.note}" was sent.`;return}
@@ -310,8 +323,15 @@ document.addEventListener("click",e=>{const t=e.target;
   const d=t.closest("[data-del]");if(d){const id=+d.dataset.del;mine=mine.filter(b=>b.id!==id);books=books.filter(b=>b.id!==id);save("bw-mine",mine);drawProfile()}});
 const rate={"Like new":.5,"Good":.42,"Usable":.3};
 const sugP=()=>Math.max(10,Math.round((+$("sMrp").value||0)*rate[$("sCond").value]/10)*10);
+let sellPhotos=[];
+function shrink(file){return new Promise((res,rej)=>{if(!/^image\//.test(file.type))return rej();const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=640,r=Math.min(1,M/Math.max(im.width,im.height)),w=Math.round(im.width*r),h=Math.round(im.height*r),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.7))};im.onerror=()=>{URL.revokeObjectURL(url);rej()};im.src=url})}
+function paintPhotos(){$("phGrid").innerHTML=sellPhotos.map((p,i)=>`<div class="ph"><img src="${p}" alt="Photo ${i+1}">${i===0?'<span class="phc">Cover</span>':""}<button type="button" class="phx" data-phx="${i}" aria-label="Remove photo ${i+1}"><svg class="i"><use href="#i-x"/></svg></button></div>`).join("");sellPrev()}
+$("sPhoto").addEventListener("change",async e=>{const files=[...e.target.files].slice(0,4-sellPhotos.length);if(e.target.files.length>files.length)toast("You can add up to 4 photos");
+  for(const f of files){try{const d=await shrink(f);if(okImg(d))sellPhotos.push(d)}catch(err){toast("Couldn't read one photo. Try a JPG or PNG.")}}e.target.value="";paintPhotos()});
+$("phGrid").addEventListener("click",e=>{const x=e.target.closest("[data-phx]");if(!x)return;sellPhotos.splice(+x.dataset.phx,1);paintPhotos()});
+function saveMine(){for(let tries=0;tries<40;tries++){try{localStorage.setItem("bw-mine",JSON.stringify(mine));return true}catch(e){const old=[...mine].reverse().find(b=>b.photos&&b.photos.length);if(!old)return false;old.photos.pop()}}return false}
 let priceTouched=false;
-const sellPrev=()=>{$("sellPrev").innerHTML=cover({id:mine.length+7,t:$("sTitle").value||"Your book",pub:$("sPub").value||"Author",c:$("sClass").value,b:$("sBoard").value,notes:0});
+const sellPrev=()=>{$("sellPrev").innerHTML=cover({id:mine.length+7,t:$("sTitle").value||"Your book",pub:$("sPub").value||"Author",c:$("sClass").value,b:$("sBoard").value,notes:0,photos:sellPhotos});
   const free=$("sFree").checked,m=+$("sMrp").value||0,sp=$("sPrice");sp.closest(".full").classList.toggle("hide",free);
   if(free){$("sug").innerHTML="You're giving this book away <b>free</b>";return}
   if(!m){$("sug").innerHTML="Enter the printed price (MRP) to see a suggested price.";return}
@@ -322,12 +342,12 @@ const sellPrev=()=>{$("sellPrev").innerHTML=cover({id:mine.length+7,t:$("sTitle"
 $("sPrice").addEventListener("input",()=>{priceTouched=true;sellPrev()});
 $("sug").addEventListener("click",e=>{const b=e.target.closest("[data-pr]");if(!b)return;$("sPrice").value=b.dataset.pr;priceTouched=true;sellPrev()});
 ["sTitle","sPub","sClass","sBoard","sMrp","sCond","sFree"].forEach(id=>$(id).addEventListener("input",sellPrev));
-$("find").addEventListener("click",()=>{if($("sIsbn").value.replace(/\D/g,"")&&gateFn("find","Finding your book…",700,()=>$("find").click()))return;const f=catalog[$("sIsbn").value.replace(/\D/g,"")],ok=$("ok");if(f){$("sTitle").value=f.t;$("sPub").value=f.pub;$("sSub").value=f.s;$("sMrp").value=f.m;ok.style.display="none"}else{ok.style.display="block";ok.textContent="Not in the demo list. Type the details yourself."}sellPrev()});
 $("sellForm").addEventListener("submit",e=>{e.preventDefault();
+  if(!sellPhotos.length){const ok=$("ok");ok.style.display="block";ok.textContent="Add at least one photo of your book, so buyers see the real copy.";document.querySelector(".upl").scrollIntoView({block:"center"});return}
   {const f=$("sFree").checked,mm=+$("sMrp").value||0,pp=+$("sPrice").value||0;if(!f&&(pp<1||pp>mm)){const ok=$("ok");ok.style.display="block";ok.textContent=pp<1?"Please set your selling price.":`Your price can't be more than the MRP (₹${mm}).`;$("sPrice").focus();return}}
   requireLogin(function sellGo(){if(gateFn("sell","Listing your book…",900,sellGo))return;const free=$("sFree").checked,m=+$("sMrp").value||1,u=me();
-    const b={id:Date.now(),t:$("sTitle").value,pub:$("sPub").value||"",s:$("sSub").value||"General",c:$("sClass").value,b:$("sBoard").value,sc:hasSch()?u.sc:0,a:hasSch()?schools[u.sc].a:u.a,k:$("sCond").value,m,p:free?0:Math.round(+$("sPrice").value)||sugP(),set:0,notes:0,w:$("sWrite").value,ed:new Date().getFullYear(),free:free?1:0,mine:1};
-    mine.unshift(b);books.unshift(b);save("bw-mine",mine);$("sellForm").reset();priceTouched=false;$("ok").style.display="none";$("sClass").value=me().c;sellPrev();location.hash="book-"+b.id;setTimeout(()=>shareCard({n:1,free,saved:b.m-b.p,c:b.c}),250)},"Log in to list your book")});
+    const b={id:Date.now(),t:$("sTitle").value,pub:$("sPub").value||"",s:$("sSub").value||"General",c:$("sClass").value,b:$("sBoard").value,sc:hasSch()?u.sc:0,a:hasSch()?schools[u.sc].a:u.a,k:$("sCond").value,m,p:free?0:Math.round(+$("sPrice").value)||sugP(),set:0,notes:0,w:$("sWrite").value,ed:new Date().getFullYear(),free:free?1:0,mine:1,photos:sellPhotos.slice(0,4)};learnISBN($("sIsbn").value,b);
+    mine.unshift(b);books.unshift(b);if(!saveMine())toast("Your device is full, so some photos weren't saved");$("sellForm").reset();sellPhotos=[];$("phGrid").innerHTML="";priceTouched=false;$("ok").style.display="none";$("sClass").value=me().c;sellPrev();location.hash="book-"+b.id;checkWanted([b]);setTimeout(()=>shareCard({n:1,free,saved:b.m-b.p,c:b.c}),250)},"Log in to list your book")});
 const root=document.documentElement;
 function applyTheme(){const u=me(),P=["--y","--accInk","--yl","--bg","--btn","--btnInk","--line"];
   if(hasSch()){const c=schools[u.sc].col;setP("--y",c);setP("--accInk","#fff");setP("--yl",`color-mix(in srgb,${c} 10%,var(--card))`);setP("--bg",`light-dark(color-mix(in srgb,${c} 3%,#fff),#131214)`);setP("--btn",c);setP("--btnInk","#fff");setP("--line",`light-dark(color-mix(in srgb,${c} 13%,#fff),#33303a)`)}
@@ -384,7 +404,8 @@ function passSheet(mode){
     openM(`<h2 id="mTitle">Pass on your old books</h2><p class="note" style="margin-bottom:12px">We filled in the usual ${esc(bd)} books. Untick what you don't have.</p>
       <div class="grid2" style="margin-bottom:10px"><div><label class="f" for="pkC">Class</label><select id="pkC">${opt(classes)}</select></div><div><label class="f" for="pkK">Condition</label><select id="pkK">${opt(conds)}</select></div></div>
       <div class="seg2"><button id="pmS" aria-pressed="${m==="sell"}">Sell at your price</button><button id="pmG" aria-pressed="${m==="gift"}">${heartSvg}Gift free</button></div>
-      <div id="pkList" style="margin:10px 0"></div><div class="sugp" id="pkSum" style="margin-bottom:10px"></div><button class="btn wide" id="pkGo"></button>`);
+      <label class="qs-shot" for="pkPhoto" id="pkPhL" style="margin-top:10px"><svg class="i"><use href="#i-camera"/></svg><span><b>Photo of your books</b><small>Required. One photo of the pile is enough</small></span></label><input type="file" id="pkPhoto" accept="image/*" class="vh"><div id="pkList" style="margin:10px 0"></div><div class="sugp" id="pkSum" style="margin-bottom:10px"></div><button class="btn wide" id="pkGo"></button>`);
+    let pkPhoto=null;$("pkPhoto").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=await shrink(f);if(okImg(d)){pkPhoto=d;$("pkPhL").innerHTML=`<img src="${d}" alt=""><span><b>Photo added</b><small>Tap to change it</small></span>`;$("pkPhL").classList.add("done")}}catch(err){toast("Couldn't read that photo. Try a JPG or PNG.")}e.target.value=""});
     $("pkC").value=pc;$("pkK").value=cond;
     $("pkC").addEventListener("change",e=>{pc=e.target.value;list=setFor(bd,pc);on=list.map(()=>true);pr={};paint()});
     $("pkK").addEventListener("change",e=>{cond=e.target.value;pr={};paint()});
@@ -394,10 +415,11 @@ function passSheet(mode){
     $("pkList").addEventListener("input",e=>{const p=e.target.closest("[data-pp]");if(!p)return;const i=+p.dataset.pp,x=list[i];let v=Math.round(+p.value)||0;pr[i]=v;p.classList.toggle("bad",v<1||v>x.m);sum()});
     $("pkGo").addEventListener("click",()=>{const r=rate[cond],u=me(),first=!mine.length;let saved=0,n=0;
       if(m==="sell"&&list.some((x,i)=>on[i]&&(pOf(x,i)<1||pOf(x,i)>x.m))){toast("Fix the prices marked in red (between ₹1 and the MRP)");return}
+      if(!pkPhoto){toast("Add a photo of your books first");$("pkPhL").scrollIntoView({block:"center"});return}
       if(gateFn("pk",m==="gift"?"Getting your gifts ready…":"Listing your books…",1000,()=>$("pkGo").click()))return;
       list.forEach((x,i)=>{if(!on[i])return;const p=m==="gift"?0:pOf(x,i);saved+=x.m-p;n++;
-        const b={id:Date.now()+i,t:x.t,pub:x.pub,s:x.s,c:pc,b:bd,sc:hasSch()?u.sc:0,a:hasSch()?schools[u.sc].a:u.a,k:cond,m:x.m,p,set:0,notes:0,w:"Some pencil marks",ed:new Date().getFullYear()-1,free:m==="gift"?1:0,mine:1};mine.unshift(b);books.unshift(b)});
-      save("bw-mine",mine);refresh();shareCard({n,free:m==="gift",saved,c:pc});if(first)setTimeout(()=>toast("Badge earned: First Book Passed"),900)});
+        const b={id:Date.now()+i,t:x.t,pub:x.pub,s:x.s,c:pc,b:bd,sc:hasSch()?u.sc:0,a:hasSch()?schools[u.sc].a:u.a,k:cond,m:x.m,p,set:0,notes:0,w:"Some pencil marks",ed:new Date().getFullYear()-1,free:m==="gift"?1:0,mine:1,photos:[pkPhoto]};mine.unshift(b);books.unshift(b)});
+      if(!saveMine())toast("Your device is full, so some photos weren't saved");refresh();checkWanted(mine.slice(0,n));shareCard({n,free:m==="gift",saved,c:pc});if(first)setTimeout(()=>toast("Badge earned: First Book Passed"),900)});
     paint()},"Log in to pass on your books")}
 function shareCard(o){const s=hasSch()?schools[me().sc]:null,name=user?.n?.split(" ")[0]||"I",kg=(o.n*.4).toFixed(1);
   const text=`I just passed my Class ${o.c} books to juniors${s?" at "+s.n:""} on Bukway! ${o.free?"Gifted them free":"Sold them at half price"} and saved juniors Rs ${o.saved}. Pass yours on too!`;
@@ -439,13 +461,13 @@ function drawHomeQF(){const u=me(),bd=hasSch()?schools[u.sc].b:"";
   $("homeQF").innerHTML=`<div class="sbc-h"><div><b>Shop by class</b><small>${bd?esc(bd)+" books from your area":"Tap a class to see books near you"}</small></div><a href="#buy" data-go="all">All books</a></div><div class="sbc">${classes.map(c=>{const n=books.filter(x=>x.c===c&&(!bd||x.b===bd)).length;return `<button data-sbc="${c}" class="${c===u.c?"mine":""}"><span><small>Class</small>${c}</span><i>${c===u.c?"Your class":n?n+(n===1?" book":" books"):"Soon"}</i></button>`}).join("")}</div>`;bindGo($("homeQF"));setTimeout(()=>{const sc=$("homeQF").querySelector(".sbc"),mi=sc&&sc.querySelector(".mine");if(mi)sc.scrollLeft=Math.max(0,mi.offsetLeft-sc.offsetLeft-90)},60)}
 $("homeQF").addEventListener("click",e=>{const t=e.target.closest("[data-sbc]");if(!t)return;applyQF(t.dataset.sbc,hasSch()?schools[me().sc].b:"","all")});
 document.addEventListener("click",e=>{const c=e.target.closest(".pclose");if(c)c.parentElement.classList.remove("on")});
-function paintWCount(){document.querySelectorAll("[data-wcount]").forEach(e=>{e.textContent=wish.length;e.classList.toggle("hide",!wish.length)})}
+function paintWCount(){if(typeof paintBell==="function")paintBell();document.querySelectorAll("[data-wcount]").forEach(e=>{e.textContent=wish.length;e.classList.toggle("hide",!wish.length)})}
 function toggleWish(id,btn){const on=!wOn(id);wish=on?[id,...wish]:wish.filter(x=>x!==id);save("bw-wish",wish);
   document.querySelectorAll(`[data-wish="${id}"]`).forEach(b=>{b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);const sp=b.querySelector("span");if(sp)sp.textContent=on?"Saved":"Save"});
   if(on){btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop")}
   paintWCount();toast(on?"Saved to your wishlist":"Removed from wishlist");if(location.hash==="#wishlist")drawWish()}
 function drawWish(){const list=wish.map(byId).filter(Boolean);$("wishGrid").innerHTML=list.length?list.map(card).join(""):bagKid("No saved books yet. Tap the bookmark on any book to save it here.",`<a class="btn" href="#buy">Find books</a>`)}
-const pdItems=()=>[["#profile","My profile","i-user"],["#orders","Track orders","i-truck",orders.length],["#wishlist","Wishlist","i-bookmark",wish.length],["#sell","Sell or gift a book","i-plus"],["#helpers","Seniors helping free","i-heart"]];
+const pdItems=()=>[["#profile","My profile","i-user"],["#orders","Track orders","i-truck",orders.length],["#wishlist","Wishlist","i-bookmark",wish.length],["#wanted","Wanted books","i-hand",myWants().length],["#sell","Sell or gift a book","i-plus"],["#helpers","Seniors helping free","i-heart"]];
 function paintPD(){$("pDrop").innerHTML=`<div class="pd-hd">${user?`<div class="av">${esc(user.n[0].toUpperCase())}</div><div><b>${esc(user.n)}</b><small>+91 ${esc(user.ph)}</small></div>`:`<div class="av"><svg class="i"><use href="#i-user"/></svg></div><div><b>Hello!</b><small>Log in to buy and sell</small></div>`}</div>`+pdItems().map(([h,t,ic,n])=>`<a href="${h}" role="menuitem"><svg class="i"><use href="#${ic}"/></svg><span>${t}</span>${n?`<b class="nb">${n}</b>`:""}</a>`).join("")+`<button data-pd="loc" role="menuitem"><svg class="i"><use href="#i-pin"/></svg><span>Change location or school</span></button>`+(user?`<button data-pd="out" role="menuitem"><svg class="i"><use href="#i-out"/></svg><span>Log out</span></button>`:`<button data-pd="in" class="pd-login" role="menuitem"><svg class="i"><use href="#i-user"/></svg><span>Log in</span></button>`)}
 function closePD(){$("pDrop").classList.remove("on");$("pBtn").setAttribute("aria-expanded","false")}
 $("pBtn").addEventListener("click",e=>{e.stopPropagation();const on=!$("pDrop").classList.contains("on");if(on)paintPD();$("pDrop").classList.toggle("on",on);$("pBtn").setAttribute("aria-expanded",on)});
@@ -460,13 +482,13 @@ function drawProfile(){const el=$("profBox"),u=me();
   if(user)rest=`<div class="box kv"><div><span>School</span><b>${hasSch()?esc(schools[u.sc].n):"Not picked"}</b></div><div><span>Area</span><b>${locKnown()?esc(areas[u.a].n):"Not set"}</b></div><div><span>Class</span><b>${esc(u.c)}</b></div>${user.u18?`<div><span>Parent's number</span><b>+91 ${esc(user.par)}</b></div>`:""}</div>
   ${impactHtml()}<div class="box"><h3>My listings</h3>${mine.length?mine.map(b=>`<div class="mine">${cover(b)}<div><a href="#book-${b.id}"><b>${esc(b.pub)} ${esc(b.t)}</b></a><div class="meta">${b.free?"Free":"₹"+b.p} · Class ${esc(b.c)}</div></div><button data-del="${b.id}">Remove</button></div>`).join(""):`<p class="note">No listings yet. <a href="#sell">Sell a book</a></p>`}</div>
   <button class="btn alt wide" id="logout"><svg class="i"><use href="#i-out"/></svg>Log out</button>`;
-  el.innerHTML=head+menu+rest;
+  el.innerHTML=head+menu+inviteHtml()+rest;bindInvite(el);
   el.querySelectorAll("[data-pm]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.pm==="loc")openOb(locKnown()?2:1);else if(b.dataset.pm==="anim"){if(!reducedOS()){toast("Animations are already on");return}setAnim(!animOn());toast(animOn()?"Animations on":"Animations off");if(animOn())playMascot();drawProfile()}else{$("themeBtn").click();drawProfile()}}));
   if($("logout"))$("logout").addEventListener("click",()=>{user=null;save("bw-user",null);toast("Logged out");route()})}
 addEventListener("scroll",()=>document.querySelector("header").classList.toggle("scrolled",scrollY>8),{passive:true});
 setTimeout(()=>{const s=$("splash");if(s){s.classList.add("out");setTimeout(()=>s.remove(),500)}},900);
 function playMascot(){const l=$("logo");if(!l||reducedOS()&&!animOn())return;l.classList.remove("mplay");void l.offsetWidth;l.classList.add("mplay");setTimeout(()=>l.classList.remove("mplay"),5600)}
-setTimeout(playMascot,1300);setInterval(()=>{if(!document.hidden)playMascot()},30000);
+{let mp=false;try{mp=sessionStorage.getItem("bw-mp")==="1"}catch(e){}if(!mp){setTimeout(playMascot,1500);try{sessionStorage.setItem("bw-mp","1")}catch(e){}}}
 $("logo").addEventListener("mouseenter",()=>{if(!$("logo").classList.contains("mplay"))playMascot()});
 function kid(o){const s=o.shirt||"var(--y)",sk=o.skin||"#f6c99a",hr=o.hair||"#2b1d14",f=o.girl;
   const arms=o.arms==="give"?`<path d="M40 56 L58 62" stroke="${sk}" stroke-width="7" stroke-linecap="round"/><path d="M20 56 L14 74" stroke="${sk}" stroke-width="7" stroke-linecap="round"/>`
@@ -480,7 +502,7 @@ const heartP='<path d="M0 8s-9-5.5-9-11.5a4.5 4.5 0 0 1 9-1.2 4.5 4.5 0 0 1 9 1.
 const cloud=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="cloud"><ellipse cx="0" cy="0" rx="26" ry="11" fill="var(--card)"/><ellipse cx="14" cy="-7" rx="15" ry="11" fill="var(--card)"/><ellipse cx="-12" cy="-4" rx="11" ry="8" fill="var(--card)"/></g></g>`;
 function ecoScene(){const reused=12480,kg=Math.round(reused*.4),trees=Math.round(kg/59);
   return `<div class="eco-in"><div class="eco-txt"><span class="tag gift">${heartSvg} Good for you, good for the planet</span><h2>One book, two happy students</h2><p>When a senior passes a book on, the junior saves money, the senior earns or helps, and no new paper is cut.</p>
-  <div class="eco-stats"><div><b data-count="${reused}">0</b><span>books reused in Delhi NCR</span></div><div><b data-count="${kg}" data-suf=" kg">0</b><span>paper saved</span></div><div><b data-count="${trees}">0</b><span>trees saved</span></div></div><p class="note" style="margin-top:8px">Sample numbers. About 0.4 kg of paper per book.</p>
+  <div class="eco-stats"><div><b data-count="${reused}">${reused.toLocaleString("en-IN")}</b><span>books reused in Delhi NCR</span></div><div><b data-count="${kg}" data-suf=" kg">${kg.toLocaleString("en-IN")} kg</b><span>paper saved</span></div><div><b data-count="${trees}">${trees.toLocaleString("en-IN")}</b><span>trees saved</span></div></div><p class="note" style="margin-top:8px">Sample numbers. About 0.4 kg of paper per book.</p>
   <div class="pass-b" style="margin-top:12px"><button class="btn" data-pass="sell">Pass on my books</button><a class="btn alt" href="#buy" data-go="all">Buy used books</a></div></div>
   <svg class="eco-svg" viewBox="24 18 476 214" role="img" aria-label="A senior with a school bag hands a book to a junior, a heart appears and a small plant grows">
    <circle cx="455" cy="48" r="26" fill="var(--y)" opacity=".35"/>${cloud(110,44,1)}${cloud(330,30,.8)}
@@ -514,12 +536,226 @@ if(load("bw-anim",null)==="on")document.documentElement.classList.add("anim-on")
 setTimeout(()=>{let shown=false;try{shown=sessionStorage.getItem("bw-an")==="1"}catch(e){}if(!reducedOS()||load("bw-anim",null)||shown)return;try{sessionStorage.setItem("bw-an","1")}catch(e){}$("anudge").classList.add("on")},2500);
 $("anOn").addEventListener("click",()=>{setAnim(true);$("anudge").classList.remove("on");toast("Animations on");setTimeout(playMascot,400);route()});
 $("anOff").addEventListener("click",()=>{save("bw-anim","off");$("anudge").classList.remove("on")});
-const screens=["home","buy","sell","helpers","orders","profile","book","checkout","school","wishlist"];
+{const ex=["RD Sharma Class 10","NCERT Science","Class 9 notes","HC Verma","UP Board Ganit","Free books near me","Full set Class 10"];
+  document.querySelectorAll(".searchbox").forEach(box=>{const inp=box.querySelector("input"),clr=box.querySelector(".sclr"),lab=box.querySelector("label");
+    const upd=()=>lab.classList.toggle("has",!!inp.value);inp.addEventListener("input",upd);upd();
+    clr.addEventListener("mousedown",e=>e.preventDefault());clr.addEventListener("click",()=>{inp.value="";upd();if(inp.id==="q"){$("q").value="";drawBuy()}inp.focus();inp.dispatchEvent(new Event("input"))});
+    let wi=0,ci=0,del=false,t=null;const base="Search ";
+    const tick=()=>{if(document.activeElement===inp||inp.value){inp.placeholder="Search class, board or book name";t=setTimeout(tick,1200);return}
+      const w=ex[wi];if(!del){ci++;inp.placeholder=base+"“"+w.slice(0,ci)+"”";if(ci>=w.length){del=true;t=setTimeout(tick,1600);return}}else{ci--;inp.placeholder=base+"“"+w.slice(0,ci)+"”";if(ci<=0){del=false;wi=(wi+1)%ex.length}}
+      t=setTimeout(tick,del?35:85)};
+    if(!(reducedOS()&&!animOn()))t=setTimeout(tick,800+Math.random()*600)})}
+document.addEventListener("keydown",e=>{if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"||a.isContentEditable))return;
+  const box=document.querySelector(".screen.on .searchbox input");if(box){e.preventDefault();box.focus();box.scrollIntoView({block:"center",behavior:"smooth"})}});
+let mqf={};
+function qfmHtml(){const st=mqf.c===undefined?1:mqf.b===undefined?2:3,u=me(),sb=hasSch()?schools[u.sc].b:"";
+  const steps=["Class","Board","What you need"].map((t,i)=>`<div class="qfm-st ${i+1<st?"done":i+1===st?"on":""}"><i>${i+1<st?'<svg class="i"><use href="#i-check"/></svg>':i+1}</i><span>${t}</span></div>`).join('<span class="qfm-ln"></span>');
+  let body="";
+  if(st===1)body=`<h3>Which class are you looking for?</h3><div class="qfm-cls">${classes.map(c=>`<button data-mc="${c}" class="${c===u.c&&prefs?.cSet?"mine":""}"><small>Class</small>${c}${c===u.c&&prefs?.cSet?"<em>Yours</em>":""}</button>`).join("")}</div>`;
+  else if(st===2)body=`<h3>Class ${esc(mqf.c)} · Which board?</h3><div class="qfm-brd">${boards.map((b,i)=>{const [ab]=bInfo[b]||[b.slice(0,3)];return `<button data-mb="${esc(b)}" class="${b===sb?"mine":""}" style="--bc:${pal[i%pal.length]}"><span class="bbadge">${esc(ab)}</span><b>${esc(b)}</b>${b===sb?"<em>Your school</em>":""}</button>`}).join("")}<button data-mb="" class="any"><span class="bbadge" style="background:var(--ink)">All</span><b>Any board</b></button></div>`;
+  else body=`${mqf.auto?`<p class="qauto"><svg class="i"><use href="#i-check"/></svg><span>Showing <b>Class ${esc(mqf.c)}${mqf.b?" · "+esc(mqf.b):""}</b> from your profile</span><button class="qchg" data-mchange>Change</button></p>`:`<h3>Class ${esc(mqf.c)}${mqf.b?" · "+esc(mqf.b):""} · What do you need?</h3>`}<div class="qfm-need">${needs.map(([k,t,ic])=>{const n=qfCount(mqf,k);return `<button data-mn="${k}"><span class="qni"><svg class="i"><use href="#${ic}"/></svg></span><b>${t}</b><small>${n} found</small></button>`}).join("")}</div>`;
+  return `<div class="qfm"><div class="qfm-hd"><span class="qfi big"><svg class="i"><use href="#i-sliders"/></svg></span><div><h2 id="mTitle">Quick finder</h2><p>Find your books in 3 taps</p></div></div><div class="qfm-steps">${steps}</div><div class="qfm-body" key="${st}">${body}</div>${st>1&&!mqf.auto?`<button class="qback" data-mback>Back</button>`:""}</div>`}
+function paintQFM(){const s=$("sheet");s.innerHTML=`<button class="x" aria-label="Close">×</button>`+qfmHtml();s.classList.add("qfsheet")}
+function openQFModal(){mqf=initQF();modal.classList.add("on");paintQFM();
+  const s=$("sheet");if(!s.dataset.qfb){s.dataset.qfb=1;s.addEventListener("click",e=>{if(!s.classList.contains("qfsheet"))return;const t=e.target.closest("button");if(!t)return;
+    if(t.dataset.mc!==undefined){mqf={c:t.dataset.mc};paintQFM();return}
+    if(t.dataset.mb!==undefined){mqf.b=t.dataset.mb;paintQFM();return}
+    if(t.hasAttribute("data-mchange")){mqf={};paintQFM();return}
+    if(t.hasAttribute("data-mback")){if(mqf.b!==undefined)delete mqf.b;else delete mqf.c;paintQFM();return}
+    if(t.dataset.mn){const c=mqf.c,b=mqf.b,k=t.dataset.mn;modal.classList.remove("on");s.classList.remove("qfsheet");applyQF(c,b,k)}})}}
+
+/* ---------- wanted board, alerts, invites, ask a senior ---------- */
+const sampleWants=[
+{id:-1,t:"HC Verma Concepts of Physics Vol 2",c:"11",b:"CBSE",a:0,who:"Class 10 student",days:2,max:300},
+{id:-2,t:"ML Aggarwal Mathematics",c:"9",b:"ICSE",a:3,who:"Class 8 student",days:1,max:0},
+{id:-3,t:"NCERT Biology",c:"12",b:"CBSE",a:5,who:"Class 11 student",days:0,max:120},
+{id:-4,t:"Ganit Kaksha 9",c:"9",b:"UP Board",a:2,who:"Parent",days:3,max:0,free:1},
+{id:-5,t:"Arihant All in One Science",c:"10",b:"CBSE",a:1,who:"Class 9 student",days:4,max:250},
+{id:-6,t:"Mathematics RD Sharma",c:"10",b:"CBSE",a:0,who:"Class 9 student",days:0,max:350},
+{id:-7,t:"Lakhmir Singh Chemistry",c:"9",b:"CBSE",a:7,who:"Class 8 student",days:5,max:200}];
+let userWants=load("bw-wanted",[]),alerts=load("bw-alerts",[]),wtTab="near";
+const myWants=()=>userWants;
+const wantKm=w=>{if(prefs&&prefs.lat!=null&&!prefs.guest){const B=areas[w.a]||areas[0];return hv({la:prefs.lat,lo:prefs.lon},{la:B.la,lo:B.lo})+(Math.abs(w.id)%5)/10}return distA(me().a,w.a,Math.abs(w.id))};
+const wantMatches=w=>books.filter(b=>!b.mine&&smartMatch(b,normQ(w.t))&&b.c===w.c&&(!w.free||b.free)&&(!w.max||b.free||b.p<=w.max));
+const ago=d=>d<=0?"today":d===1?"yesterday":d+" days ago";
+const siteLink=()=>String(location.href).split("#")[0];
+const waLink=m=>`https://wa.me/?text=${encodeURIComponent(m)}`;
+const inviteCode=()=>user?((String(user.n).replace(/[^A-Za-z]/g,"").toUpperCase().slice(0,6)||"BUKWAY")+(hashS(String(user.ph))%90+10)):"";
+const credit=()=>+load("bw-credit",0)||0;
+const setCredit=n=>{save("bw-credit",Math.max(0,n))};
+const askMsg=c=>`Hi Bhaiya/Didi! 🙏 Do you still have your Class ${c} books? Please list them on Bukway so juniors like me can get them at half price. It takes 1 minute: ${siteLink()}${user?` (use my code ${inviteCode()} and we both get free delivery)`:""}`;
+const inviteMsg=()=>`Hey! I'm using Bukway to buy and sell school books from seniors near us 📚 Use my code ${inviteCode()} when you join and we both get free delivery: ${siteLink()}`;
+function wantCard(w,mine){const n=wantMatches(w).length,d=wantKm(w);
+  return `<div class="wcard${mine?" mine":""}"><div class="wtop"><span class="wic"><svg class="i"><use href="#i-hand"/></svg></span><div><b>${esc(w.t)}</b><div class="meta">Class ${esc(w.c)} · ${esc(w.b)} · ${mine?"your request":kmTxt(d)+" away"} · ${ago(w.days||0)}</div></div></div>
+  <div class="tags">${w.max?`<span class="tag">Up to ₹${w.max}</span>`:""}${w.free?'<span class="tag gift">Free only</span>':""}${mine?"":`<span class="tag">${esc(w.who||"Student")}</span>`}${n?`<span class="tag k">${n} available now</span>`:""}</div>
+  <div class="wact">${mine?(n?`<button class="btn" data-wsee="${w.id}">See ${n} available</button>`:`<span class="wwait"><svg class="i"><use href="#i-bell"/></svg>We'll alert you when it's listed</span>`)+`<button class="chip" data-wdel="${w.id}">Remove</button>`:`<button class="btn" data-have="${w.id}"><svg class="i"><use href="#i-hand"/></svg>I have this book</button>`}<a class="btn alt wa" href="${waLink(askMsg(w.c))}" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>Ask a senior</a></div></div>`}
+function drawWanted(){const g=$("wantGrid");$("wtNear").setAttribute("aria-pressed",wtTab==="near");$("wtMine").setAttribute("aria-pressed",wtTab==="mine");
+  if(wtTab==="mine"){g.innerHTML=userWants.length?userWants.map(w=>wantCard(w,1)).join(""):bagKid("You haven't asked for any books yet.",`<button class="btn" data-wantnew="">Post a request</button>`);return}
+  const list=sampleWants.slice().sort((a,b)=>(b.c===me().c)-(a.c===me().c)||wantKm(a)-wantKm(b));
+  g.innerHTML=(userWants.length?`<div class="wnote"><svg class="i"><use href="#i-bell"/></svg><span>You have ${userWants.length} request${userWants.length>1?"s":""}. <a href="#wanted" id="toMine">See my requests</a></span></div>`:"")+list.map(w=>wantCard(w,0)).join("")+`<p class="note" style="grid-column:1/-1">Sample requests to show how the Wanted board works.</p>`;
+  if($("toMine"))$("toMine").addEventListener("click",e=>{e.preventDefault();wtTab="mine";drawWanted()})}
+$("wtNear").addEventListener("click",()=>{wtTab="near";drawWanted()});$("wtMine").addEventListener("click",()=>{wtTab="mine";drawWanted()});
+$("wantPost").addEventListener("click",()=>openWantForm(""));
+$("wantGrid").addEventListener("click",e=>{const s=e.target.closest("[data-wsee]");if(s){const w=userWants.find(x=>x.id==s.dataset.wsee);if(w){clearF();$("q").value=w.t;$("fClass").value=w.c;$("fDist").value="9999";goBuy()}return}
+  const dl=e.target.closest("[data-wdel]");if(dl){userWants=userWants.filter(x=>x.id!=dl.dataset.wdel);save("bw-wanted",userWants);toast("Request removed");drawWanted()}});
+function openWantForm(pre){requireLogin(()=>{const titles=[...new Set(books.map(b=>(b.pub&&!/books|set|topper|senior/i.test(b.pub)?b.pub+" ":"")+b.t))].slice(0,40);
+  openM(`<h2 id="mTitle">Post a wanted request</h2><p class="note" style="margin-bottom:12px">Tell seniors near you which book you need. We'll alert you as soon as someone lists it.</p>
+  <form id="wantF" class="wform"><div class="full"><label class="f" for="wT">Book name</label><input type="text" id="wT" list="wTL" required minlength="3" placeholder="HC Verma Concepts of Physics Vol 1" value="${esc(pre)}"><datalist id="wTL">${titles.map(t=>`<option value="${esc(t)}">`).join("")}</datalist></div>
+  <div><label class="f" for="wC">Class</label><select id="wC">${opt(classes)}</select></div><div><label class="f" for="wB">Board</label><select id="wB">${opt(boards)}</select></div>
+  <div class="full"><label class="f" for="wM">Most you'd pay ₹ (optional)</label><input type="number" id="wM" min="0" placeholder="300"></div>
+  <label class="switch full"><input type="checkbox" id="wF"> Free books only</label>
+  <div class="msg full" id="wErr"></div><button class="btn full">Post request</button></form>`);
+  $("wC").value=me().c;$("wB").value=hasSch()?schools[me().sc].b:"CBSE";
+  $("wantF").addEventListener("submit",e=>{e.preventDefault();const t=$("wT").value.trim();if(t.length<3){$("wErr").textContent="Type the book name.";$("wErr").classList.add("on");return}
+    const w={id:Date.now(),t,c:$("wC").value,b:$("wB").value,max:+$("wM").value||0,free:$("wF").checked?1:0,a:me().a,days:0,who:"You"};
+    if(gateFn("want","Posting your request…",800,()=>$("wantF").requestSubmit?$("wantF").requestSubmit():$("wantF").dispatchEvent(new Event("submit",{cancelable:true}))))return;
+    userWants.unshift(w);save("bw-wanted",userWants);const m=wantMatches(w);
+    if(m.length)pushAlert({t:`Good news! ${m.length} cop${m.length>1?"ies":"y"} of "${t}" already available`,sub:`Class ${w.c} · closest ${kmTxt(Math.min(...m.map(km)))} away`,book:m.sort((a,b)=>km(a)-km(b))[0].id});
+    openM(`<div class="ty"><div class="bigheart" style="filter:none"><svg class="i" style="fill:none;color:var(--y)"><use href="#i-bell"/></svg></div><h2 id="mTitle">${m.length?"It's already here!":"Request posted!"}</h2><p>${m.length?`${m.length} cop${m.length>1?"ies":"y"} of <b>${esc(t)}</b> ${m.length>1?"are":"is"} available near you.`:`We'll alert you on the bell at the top as soon as a senior lists <b>${esc(t)}</b>.`}</p>
+    <div class="pass-b" style="justify-content:center;margin-top:10px">${m.length?`<button class="btn" data-wsee2="${w.id}">See ${m.length>1?"them":"it"}</button>`:""}<a class="btn ${m.length?"alt":""} wa" href="${waLink(askMsg(w.c))}" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>Ask a senior on WhatsApp</a></div><button class="skip2" id="wDone">Done</button></div>`);
+    $("wDone").addEventListener("click",()=>{modal.classList.remove("on");wtTab="mine";location.hash==="#wanted"?drawWanted():location.hash="wanted"});
+    const s2=sheet.querySelector("[data-wsee2]");if(s2)s2.addEventListener("click",()=>{modal.classList.remove("on");clearF();$("q").value=w.t;$("fClass").value=w.c;$("fDist").value="9999";goBuy()})})},"Log in to post a request")}
+function haveIt(id){const w=sampleWants.find(x=>x.id===id)||userWants.find(x=>x.id===id);if(!w)return;location.hash="sell";
+  setTimeout(()=>{$("sTitle").value=w.t;$("sClass").value=w.c;$("sBoard").value=w.b;sellPrev();toast("Add the details and list it. The junior gets alerted.");$("sTitle").focus()},120)}
+function checkWanted(nb){if(!nb||!nb.length)return;let helped=0;
+  sampleWants.forEach(w=>{if(nb.some(b=>smartMatch(b,normQ(w.t))&&b.c===w.c))helped++});
+  userWants.forEach(w=>{const m=nb.filter(b=>smartMatch(b,normQ(w.t))&&b.c===w.c);if(m.length)pushAlert({t:`"${w.t}" was just listed`,sub:`Class ${w.c} · ${kmTxt(km(m[0]))} away`,book:m[0].id})});
+  if(helped)setTimeout(()=>toast(`Your book matches ${helped} junior${helped>1?"s'":"'s"} request${helped>1?"s":""}. They've been alerted!`),1400)}
+function pushAlert(a){alerts.unshift({id:Date.now()+Math.random(),time:Date.now(),read:0,...a});alerts=alerts.slice(0,30);save("bw-alerts",alerts);paintBell();toast(a.t)}
+function paintBell(){const n=alerts.filter(a=>!a.read).length,e=$("bellN");if(!e)return;e.textContent=n;e.classList.toggle("hide",!n);$("bellBtn").classList.toggle("ring",!!n)}
+const tAgo=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" days ago"};
+$("bellBtn").addEventListener("click",()=>{openM(`<h2 id="mTitle">Alerts</h2><p class="note" style="margin-bottom:12px">When a book you asked for is listed, it shows up here.</p>${alerts.length?`<div class="alist">${alerts.map(a=>`<button class="aitem${a.read?"":" new"}" ${a.book?`data-abook="${a.book}"`:""}><span class="wic"><svg class="i"><use href="#i-bell"/></svg></span><span><b>${esc(a.t)}</b><small>${esc(a.sub||"")} · ${tAgo(a.time)}</small></span><svg class="i chv"><use href="#i-chr"/></svg></button>`).join("")}</div>`:bagKid("No alerts yet. Post a wanted request and we'll tell you when it's listed.",`<button class="btn" data-wantnew="">Post a request</button>`)}`);
+  alerts.forEach(a=>a.read=1);save("bw-alerts",alerts);paintBell();
+  sheet.querySelectorAll("[data-abook]").forEach(b=>b.addEventListener("click",()=>{modal.classList.remove("on");location.hash="book-"+b.dataset.abook}))});
+function inviteHtml(){if(!user)return `<div class="inv"><div class="inv-ic"><svg class="i"><use href="#i-gift2"/></svg></div><div class="inv-t"><b>Invite friends, both get free delivery</b><p>Log in to get your invite code.</p></div><button class="btn" data-login>Log in</button></div>`;
+  const used=load("bw-invused",null),cr=credit();
+  return `<div class="inv"><div class="inv-ic"><svg class="i"><use href="#i-gift2"/></svg></div><div class="inv-t"><b>Invite friends, both get free delivery</b><p>Share your code. When a friend joins with it, you both get one free doorstep delivery.</p>
+  <div class="code"><span id="invCode">${esc(inviteCode())}</span><button class="chip" id="invCopy">Copy</button></div>
+  <div class="pass-b"><a class="btn wa" href="${waLink(inviteMsg())}" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>Share on WhatsApp</a></div>
+  <p class="note" id="invMsg" style="margin-top:6px">${cr?`You have <b>${cr} free deliver${cr>1?"ies":"y"}</b> ready to use.`:"No free deliveries yet."} Friends joined: 0 (demo)</p>
+  ${used?"":`<div class="code2"><input type="text" id="invIn" placeholder="Have a friend's code?" maxlength="10" autocapitalize="characters" aria-label="Friend's invite code"><button class="btn alt" id="invApply">Apply</button></div>`}</div></div>`}
+function bindInvite(el){const c=el.querySelector("#invCopy");if(c)c.addEventListener("click",()=>{const t=inviteMsg();try{navigator.clipboard.writeText(t).then(()=>toast("Invite message copied"),()=>{$("invMsg").textContent=t})}catch(e){$("invMsg").textContent=t}});
+  const a=el.querySelector("#invApply");if(a)a.addEventListener("click",()=>{applyInvite(($("invIn").value||"").trim().toUpperCase());drawProfile()})}
+function applyInvite(code){if(!/^[A-Z]{2,8}\d{2}$/.test(code)){toast("That invite code doesn't look right");return}
+  if(code===inviteCode()){toast("That's your own code. Share it with friends!");return}
+  if(load("bw-invused",null)){toast("You've already used an invite code");return}
+  save("bw-invused",code);setCredit(credit()+1);toast("Invite applied! Your next delivery is free")}
+function askRowHtml(){const c=me().c;return `<div class="askc"><span class="wic"><svg class="i"><use href="#i-wa"/></svg></span><div><b>Need Class ${esc(c)} books?</b><p>Ask your seniors on WhatsApp to list them on Bukway.</p></div><a class="btn wa" href="${waLink(askMsg(c))}" target="_blank" rel="noopener">Ask a senior</a></div>
+  <div class="askc"><span class="wic"><svg class="i"><use href="#i-gift2"/></svg></span><div><b>Invite friends, both get free delivery</b><p>${user?`Your code: <b>${esc(inviteCode())}</b>`:"Log in to get your invite code."}</p></div>${user?`<a class="btn alt wa" href="${waLink(inviteMsg())}" target="_blank" rel="noopener">Invite</a>`:`<button class="btn alt" data-login>Get my code</button>`}</div>
+  <div class="askc"><span class="wic"><svg class="i"><use href="#i-hand"/></svg></span><div><b>Can't find a book?</b><p>Post a wanted request and get alerted when it's listed.</p></div><a class="btn alt" href="#wanted">Wanted board</a></div>`}
+function renderSellWants(){let box=$("sellWants");if(!box){box=document.createElement("div");box.id="sellWants";box.className="swants";$("sellIntro").after(box)}
+  const list=sampleWants.slice().sort((a,b)=>wantKm(a)-wantKm(b)).slice(0,4);
+  box.innerHTML=`<b><svg class="i"><use href="#i-hand"/></svg>Juniors near you want</b><div class="swl">${list.map(w=>`<button data-have="${w.id}"><span>${esc(w.t)}</span><small>Class ${esc(w.c)} · ${kmTxt(wantKm(w))}</small></button>`).join("")}</div><a href="#wanted">See all wanted books</a>`}
+addEventListener("hashchange",()=>{if(location.hash==="#sell")renderSellWants()});
+if(location.hash==="#sell")setTimeout(renderSellWants,50);
+setTimeout(paintBell,100);
+
+/* ---------- quick sell ---------- */
+let qs=null,qsTick=null;
+function openQuickSell(){qs={c:prevC(),b:myBoard(),sel:null,name:"",mrp:0,cond:"Good",price:0,touched:false,free:false,photo:null,t0:Date.now(),fast:!!user};
+  openM(`<div class="qfm qs"><div class="qfm-hd"><span class="qfi big"><svg class="i"><use href="#i-plus"/></svg></span><div><h2 id="mTitle">Quick sell</h2><p>Scan, snap and list in seconds</p></div><span class="qs-timer" id="qsT">0s</span></div>
+  <div class="qs-body">
+   <div class="qs-row"><h3><i>1</i>Tap your book</h3><div class="qs-sel"><select id="qsC" aria-label="Class">${opt(classes)}</select><select id="qsB" aria-label="Board">${opt(boards)}</select></div></div>
+   <button type="button" class="qs-scan" id="qsScan"><svg class="i"><use href="#i-scan"/></svg><span><b>Scan the barcode</b><small>On the back cover. Fills in the details for you</small></span></button><p class="qs-hint hide" id="qsScanMsg"></p><div class="qs-books" id="qsBooks"></div>
+   <div class="qs-custom"><input type="text" id="qsName" placeholder="Not here? Type the book name" aria-label="Book name"><input type="number" id="qsMrp" class="hide" min="1" placeholder="MRP ₹" aria-label="Printed price"></div>
+   <h3><i>2</i>Condition</h3>
+   <div class="qs-cond">${[["Like new","No marks"],["Good","Light use"],["Usable","Worn, readable"]].map(([k,s])=>`<button type="button" data-qsk="${k}"><b>${k}</b><small>${s}</small></button>`).join("")}</div>
+   <h3><i>3</i>Photo of your book</h3>
+   <label class="qs-shot" for="qsPhoto" id="qsPhL"><svg class="i"><use href="#i-camera"/></svg><span><b>Take or add a photo</b><small>Required, so buyers see your real book</small></span></label><input type="file" id="qsPhoto" accept="image/*" class="vh">
+   <h3><i>4</i>Your price</h3>
+   <div class="qs-price" id="qsPW"><button type="button" class="qs-pm" id="qsMinus" aria-label="Lower price">−</button><label class="pricebox"><span>₹</span><input type="number" id="qsP" min="1" inputmode="numeric" aria-label="Your price"></label><button type="button" class="qs-pm" id="qsPlus" aria-label="Raise price">+</button></div>
+   <p class="qs-hint" id="qsHint"></p>
+   <div class="qs-opts"><label class="switch"><input type="checkbox" id="qsFree"> Gift it free</label></div>
+   <a class="qback" href="#sell" data-full id="qsFull">Add more details in the full form</a>
+  </div><div class="qs-foot"><div class="msg" id="qsErr"></div><button class="btn wide" id="qsGo">List now</button></div></div>`);
+  sheet.classList.add("qfsheet");$("qsC").value=qs.c;$("qsB").value=qs.b;
+  const list=()=>setFor(qs.b,qs.c);
+  const cur=()=>qs.sel!==null?list()[qs.sel]:(qs.name.trim().length>=3&&qs.mrp>0?{t:qs.name.trim(),pub:"",s:qs.subS||"General",m:qs.mrp}:null);
+  const sug=()=>{const x=cur();return x?Math.max(10,Math.round(x.m*rate[qs.cond]/10)*10):0};
+  const paintBooks=()=>{$("qsBooks").innerHTML=list().map((x,i)=>`<button type="button" data-qsb="${i}" class="${qs.sel===i?"on":""}">${cover(x)}<span><b>${esc(x.pub)} ${esc(x.t)}</b><small>MRP ₹${x.m}</small></span></button>`).join("")};
+  const paintCond=()=>sheet.querySelectorAll("[data-qsk]").forEach(b=>b.classList.toggle("on",b.dataset.qsk===qs.cond));
+  const paintPrice=force=>{const x=cur(),s=sug();if(!qs.touched)qs.price=s;const inp=$("qsP");if(force||document.activeElement!==inp)inp.value=qs.price||"";$("qsPW").classList.toggle("hide",qs.free);
+    $("qsHint").innerHTML=qs.free?"You're gifting this book <b>free</b> to a junior":!x?"Pick a book and we'll suggest a price":qs.price>x.m?`<span class="warn">That's more than the MRP (₹${x.m})</span>`:`Suggested ₹${s} · juniors save <b>₹${Math.max(0,x.m-qs.price)}</b>`;
+    $("qsGo").textContent=qs.free?"Gift now":x&&qs.price?`List now for ₹${qs.price}`:"List now";$("qsErr").classList.remove("on")};
+  paintBooks();paintCond();paintPrice();
+  const sm=t=>{const m=$("qsScanMsg");m.textContent=t;m.classList.remove("hide")};
+  $("qsScan").addEventListener("click",()=>openScanner((isbn,info)=>{if(!$("qsName"))return;qs.isbn=isbn;qs.sel=null;
+    if(info){const p=info.pub||"";qs.name=((p&&!info.t.toLowerCase().includes(p.toLowerCase())?p+" ":"")+info.t).trim();qs.subS=info.s;if(info.c&&classes.includes(info.c)){qs.c=info.c;$("qsC").value=info.c}if(info.b&&boards.includes(info.b)){qs.b=info.b;$("qsB").value=info.b}qs.mrp=info.m||0;$("qsName").value=qs.name;$("qsMrp").value=qs.mrp||"";$("qsMrp").classList.remove("hide");qs.touched=false;paintBooks();paintPrice(1);
+      sm(info.m?"Found it! Now add a photo and list.":"Found it! Type the printed price (MRP) from the back cover.");if(!info.m)$("qsMrp").focus()}
+    else{sm("We don't know this book yet. Type its name and MRP once, and the next scan fills them in.");$("qsMrp").classList.remove("hide");$("qsName").focus()}}));
+  $("qsBooks").addEventListener("click",e=>{const b=e.target.closest("[data-qsb]");if(!b)return;qs.sel=+b.dataset.qsb;qs.name="";$("qsName").value="";$("qsMrp").classList.add("hide");qs.touched=false;paintBooks();paintPrice(1)});
+  $("qsName").addEventListener("input",e=>{qs.name=e.target.value;if(qs.name.trim()){qs.sel=null;paintBooks()}$("qsMrp").classList.toggle("hide",!qs.name.trim());qs.touched=false;paintPrice(1)});
+  $("qsMrp").addEventListener("input",e=>{qs.mrp=Math.round(+e.target.value)||0;qs.touched=false;paintPrice(1)});
+  const reset=()=>{qs.c=$("qsC").value;qs.b=$("qsB").value;qs.sel=null;qs.touched=false;paintBooks();paintPrice(1)};
+  $("qsC").addEventListener("change",reset);$("qsB").addEventListener("change",reset);
+  sheet.querySelectorAll("[data-qsk]").forEach(b=>b.addEventListener("click",()=>{qs.cond=b.dataset.qsk;qs.touched=false;paintCond();paintPrice(1)}));
+  $("qsP").addEventListener("input",e=>{qs.price=Math.round(+e.target.value)||0;qs.touched=true;paintPrice()});
+  const bump=d=>{const x=cur();if(!x)return;qs.touched=true;qs.price=Math.min(x.m,Math.max(10,(qs.price||sug())+d));paintPrice(1)};
+  $("qsMinus").addEventListener("click",()=>bump(-10));$("qsPlus").addEventListener("click",()=>bump(10));
+  $("qsFree").addEventListener("change",e=>{qs.free=e.target.checked;paintPrice(1)});
+  $("qsPhoto").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=await shrink(f);if(okImg(d)){qs.photo=d;$("qsPhL").innerHTML=`<img src="${d}" alt=""><span><b>Photo added</b><small>Tap to change it</small></span>`;$("qsPhL").classList.add("done");$("qsErr").classList.remove("on")}}catch(err){toast("Couldn't read that photo. Try a JPG or PNG.")}e.target.value=""});
+  $("qsFull").addEventListener("click",()=>modal.classList.remove("on"));
+  $("qsGo").addEventListener("click",()=>{const x=cur(),err=t=>{$("qsErr").textContent=t;$("qsErr").classList.add("on")};
+    if(!x)return err(qs.name.trim()?"Add the printed price (MRP) for this book.":"Tap your book, or type its name.");
+    if(!qs.free&&(qs.price<1||qs.price>x.m))return err(qs.price<1?"Set your price.":`Your price can't be more than the MRP (₹${x.m}).`);
+    if(!qs.photo){$("qsPhL").scrollIntoView({block:"center"});return err("Add a photo of your book, so buyers see the real copy.")}
+    qs.cur=x;requireLogin(qsList,"Log in to list your book")});
+  clearInterval(qsTick);qsTick=setInterval(()=>{const e=$("qsT");if(!e){clearInterval(qsTick);return}e.textContent=Math.round((Date.now()-qs.t0)/1000)+"s"},1000)}
+function qsList(){if(gateFn("qs","Listing your book…",500,qsList))return;const x=qs.cur,u=me();
+  const b={id:Date.now(),t:x.t,pub:x.pub||"",s:x.s||"General",c:qs.c,b:qs.b,sc:hasSch()?u.sc:0,a:hasSch()?schools[u.sc].a:u.a,k:qs.cond,m:x.m,p:qs.free?0:qs.price,set:0,notes:0,w:"Not mentioned by seller",ed:new Date().getFullYear()-1,free:qs.free?1:0,mine:1,photos:qs.photo?[qs.photo]:[]};
+  if(qs.isbn&&qs.sel===null)learnISBN(qs.isbn,b);mine.unshift(b);books.unshift(b);if(!saveMine())toast("Your device is full, so the photo wasn't saved");checkWanted([b]);refresh();
+  const secs=Math.round((Date.now()-qs.t0)/1000),name=(b.pub?b.pub+" ":"")+b.t,msg=`I just listed "${name}" (Class ${b.c}) ${b.free?"FREE":"for ₹"+b.p} on Bukway. Juniors, grab it! ${siteLink()}`;
+  openM(`<div class="ty"><div class="qs-done">${cover(b)}<span class="qs-tick"><svg class="i"><use href="#i-check"/></svg></span></div><h2 id="mTitle">${qs.fast&&secs<60?`Listed in ${secs} seconds!`:"Your book is listed!"}</h2><p><b>${esc(name)}</b> · Class ${esc(b.c)} · ${b.free?"Free":"₹"+b.p}. Juniors near you can see it now.</p>
+  <div class="grid2"><button class="btn" id="qsMore"><svg class="i"><use href="#i-plus"/></svg>List another</button><a class="btn wa" href="${waLink(msg)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>Share</a></div><a class="skip2" href="#book-${b.id}" id="qsView" style="display:inline-block;margin-top:10px">View my book</a></div>`);
+  $("qsMore").addEventListener("click",openQuickSell);$("qsView").addEventListener("click",()=>modal.classList.remove("on"))}
+document.addEventListener("click",e=>{const a=e.target.closest('a[href="#sell"]');if(a&&!a.hasAttribute("data-full")){e.preventDefault();e.stopPropagation();openQuickSell()}},true);
+/* ---------- barcode scan + ISBN lookup ---------- */
+let scanStream=null,scanTimer=null,scanCb=null,zx=null,zxLoad=null;
+function validISBN(s){s=String(s).replace(/\D/g,"");if(s.length!==13||!/^97[89]/.test(s))return "";let t=0;for(let i=0;i<12;i++)t+=(+s[i])*(i%2?3:1);return (10-t%10)%10===+s[12]?s:""}
+const romanC={I:"1",II:"2",III:"3",IV:"4",V:"5",VI:"6",VII:"7",VIII:"8",IX:"9",X:"10",XI:"11",XII:"12"};
+function guessClass(t){let m=String(t).match(/class\s*[-:]?\s*(\d{1,2})\b/i)||String(t).match(/\b(\d{1,2})(?:th|st|nd|rd)\b/i);if(m&&+m[1]>=1&&+m[1]<=12)return String(+m[1]);m=String(t).match(/class\s*[-:]?\s*(XII|XI|IX|X|VIII|VII|VI|IV|V|III|II|I)\b/i);return m?romanC[m[1].toUpperCase()]:""}
+function guessSubj(t){const s=String(t).toLowerCase(),map=[["math","Maths"],["ganit","Maths"],["physics","Physics"],["chemistry","Chemistry"],["biology","Biology"],["science","Science"],["vigyan","Science"],["english","English"],["hindi","Hindi"],["sanskrit","Sanskrit"],["social","SST"],["history","SST"],["geography","SST"],["account","Accounts"],["economics","Economics"],["computer","Computer"]];const f=map.find(([k])=>s.includes(k));return f?f[1]:"General"}
+const normBook=(t,pub,date)=>{t=String(t).trim().slice(0,80);return {t,pub:String(pub||"").trim().slice(0,40),s:guessSubj(t),c:guessClass(t),ed:(String(date||"").match(/\d{4}/)||[])[0]||""}};
+async function lookupISBN(isbn){const loc=catalog[isbn]||load("bw-isbn",{})[isbn];if(loc)return {...loc};
+  const get=async url=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),6000);try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw new Error("net");return await r.json()}finally{clearTimeout(tm)}};
+  try{const j=await get(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`),d=j&&j["ISBN:"+isbn];if(d&&d.title)return normBook(d.title,(d.publishers&&d.publishers[0]&&d.publishers[0].name)||(d.authors&&d.authors[0]&&d.authors[0].name),d.publish_date)}catch(e){}
+  try{const j=await get(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=1`),v=j&&j.items&&j.items[0]&&j.items[0].volumeInfo;if(v&&v.title)return normBook(v.title,v.publisher||(v.authors&&v.authors[0]),v.publishedDate)}catch(e){}
+  return null}
+async function handleISBN(isbn,cb){const b=$("busy");$("busyT").textContent="Finding your book…";b.classList.add("on");let info=null;try{info=await lookupISBN(isbn)}catch(e){}b.classList.remove("on");if(cb)cb(isbn,info)}
+const learnISBN=(isbn,b)=>{const i=validISBN(isbn);if(!i||catalog[i])return;const L=load("bw-isbn",{});L[i]={t:b.t,pub:b.pub||"",s:b.s||"General",m:b.m,c:b.c,b:b.b};save("bw-isbn",L)};
+function loadZX(){if(window.ZXing)return Promise.resolve();if(zxLoad)return zxLoad;const srcs=["js/zxing.min.js","https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"];
+  const one=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=()=>window.ZXing?res():rej();s.onerror=rej;document.head.appendChild(s)});
+  zxLoad=one(srcs[0]).catch(()=>one(srcs[1])).catch(e=>{zxLoad=null;throw e});return zxLoad}
+function stopScan(){clearInterval(scanTimer);scanTimer=null;if(zx){try{zx.reset()}catch(e){}zx=null}if(scanStream){try{scanStream.getTracks().forEach(t=>t.stop())}catch(e){}scanStream=null}const o=$("scanOv");if(o){o.classList.remove("on");const v=$("scanV");if(v)v.srcObject=null}scanCb=null}
+function scanEl(){let o=$("scanOv");if(o)return o;o=document.createElement("div");o.id="scanOv";o.className="scan";o.setAttribute("role","dialog");o.setAttribute("aria-label","Scan book barcode");
+  o.innerHTML=`<div class="scan-in"><button class="x" id="scanX" aria-label="Close">×</button><h2>Scan the barcode</h2><p class="scan-st" id="scanSt"></p><div class="scan-view"><video id="scanV" playsinline muted></video><div class="scan-frame"><i></i></div><div class="scan-off" id="scanOff"><svg class="i"><use href="#i-scan"/></svg></div></div><p class="scan-tip">Hold the barcode on the back cover inside the frame, in good light.</p><form id="scanF" class="scan-man"><input type="text" id="scanIn" inputmode="numeric" maxlength="17" placeholder="Or type the ISBN: 978…" aria-label="ISBN number"><button class="btn">Find</button></form></div>`;
+  document.body.appendChild(o);
+  $("scanX").addEventListener("click",stopScan);o.addEventListener("click",e=>{if(e.target===o)stopScan()});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&o.classList.contains("on"))stopScan()});
+  $("scanF").addEventListener("submit",e=>{e.preventDefault();const i=validISBN($("scanIn").value);if(!i){$("scanSt").textContent="That doesn't look like an ISBN. It has 13 digits and starts with 978.";return}const cb=scanCb;stopScan();handleISBN(i,cb)});
+  return o}
+function openScanner(cb){const o=scanEl(),v=$("scanV"),st=t=>{$("scanSt").textContent=t};stopScan();scanCb=cb;$("scanIn").value="";$("scanOff").classList.remove("hide");o.classList.add("on");st("Starting your camera…");
+  const noCam=()=>{if(scanCb!==cb)return;st("Camera isn't available here. Allow camera access, or type the ISBN below.")};
+  const got=code=>{const i=validISBN(code);if(!i||scanCb!==cb)return;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}stopScan();handleISBN(i,cb)};
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){noCam();return}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false}).then(async s=>{if(scanCb!==cb||!o.classList.contains("on")){s.getTracks().forEach(t=>t.stop());return}
+    scanStream=s;v.srcObject=s;try{await v.play()}catch(e){}$("scanOff").classList.add("hide");st("Point at the barcode on the back cover");
+    let det=null;if("BarcodeDetector" in window){try{det=new BarcodeDetector({formats:["ean_13"]})}catch(e){}}
+    if(det){scanTimer=setInterval(async()=>{if(v.readyState<2)return;try{const r=await det.detect(v);if(r&&r[0])got(r[0].rawValue)}catch(e){}},250);return}
+    loadZX().then(()=>{if(scanCb!==cb)return;zx=new ZXing.BrowserMultiFormatReader();zx.decodeFromStream(s,v,res=>{if(res)got(res.getText())})}).catch(()=>{if(scanCb===cb)st("Scanning isn't supported on this browser. Type the ISBN below.")})
+  }).catch(noCam)}
+function applyIsbnToForm(isbn,info){const ok=$("ok");$("sIsbn").value=isbn;ok.style.display="block";
+  if(info){$("sTitle").value=info.t;$("sPub").value=info.pub||"";$("sSub").value=info.s||"";if(info.m)$("sMrp").value=info.m;if(info.c&&classes.includes(info.c))$("sClass").value=info.c;if(info.b&&boards.includes(info.b))$("sBoard").value=info.b;priceTouched=false;ok.textContent=info.m?"Found it! Check the details, add a photo and list.":"Found it! Now type the printed price (MRP) from the back cover."}
+  else ok.textContent="We don't know this book yet. Type the details once, and the next scan fills them in.";
+  sellPrev()}
+$("find").addEventListener("click",()=>{const i=validISBN($("sIsbn").value);if(!i){const ok=$("ok");ok.style.display="block";ok.textContent="Type the 13-digit ISBN from the back cover (it starts with 978), or tap Scan.";return}handleISBN(i,applyIsbnToForm)});
+$("scanBtn").addEventListener("click",()=>openScanner(applyIsbnToForm));
+const screens=["home","buy","sell","helpers","orders","profile","book","checkout","school","wishlist","wanted"];
 function route(){
   if(!prefs){prefs={a:0,sc:-1,c:"10",skipA:true,guest:true};save("bw-prefs",prefs)}
   const [name,arg]=location.hash.slice(1).split("-"),s=screens.includes(name)?name:"home";
   drawHeader();
-  if(s==="book")drawBook(+arg);if(s==="checkout")drawCheckout(+arg);if(s==="orders")drawOrders();if(s==="profile")drawProfile();if(s==="buy")drawBuy();if(s==="home")drawHome();if(s==="helpers")drawHelpers();if(s==="school")drawSchool(+arg);if(s==="wishlist")drawWish();
+  if(s==="book")drawBook(+arg);if(s==="checkout")drawCheckout(+arg);if(s==="orders")drawOrders();if(s==="profile")drawProfile();if(s==="buy")drawBuy();if(s==="home")drawHome();if(s==="helpers")drawHelpers();if(s==="school")drawSchool(+arg);if(s==="wishlist")drawWish();if(s==="wanted")drawWanted();
   if(s==="sell"){$("sellIntro").textContent=hasSch()?`List in under a minute. Juniors at ${schools[me().sc].n} see it first.`:"List in under a minute. Students near you see it first.";$("sBoard").value=hasSch()?schools[me().sc].b:"CBSE"}
   screens.forEach(n=>$("s-"+n).classList.toggle("on",n===s));
   const tab=s==="book"||s==="checkout"?"buy":s==="school"?"home":s==="orders"?"profile":s;

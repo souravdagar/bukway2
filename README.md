@@ -8,6 +8,7 @@ This is a demo website. Books, schools, seniors and numbers are sample data, and
 
 - `index.html`: the page structure
 - `css/style.css`: colours, layout and animations
+- `js/zxing.min.js`: barcode scanning library (ZXing, Apache 2.0 licence), used on phones without built-in scanning
 - `js/app.js`: all the features (search, school pages, checkout, hearts and more)
 
 ## See it live with GitHub Pages

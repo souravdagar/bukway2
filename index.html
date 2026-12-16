@@ -37,6 +37,13 @@
   <symbol id="i-chl" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-chr" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v4M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V11M16 11V8a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4a1.5 1.5 0 0 1 2.5-1.6L7 14"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/></symbol>
+  <symbol id="i-gift2" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M8 9a2.5 2.5 0 1 1 4-2.5A2.5 2.5 0 1 1 16 9"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5h3M17 5h3v3M4 16v3h3M17 19h3v-3M8 9v6M11 9v6M13.5 9v6M16 9v6"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
@@ -85,15 +92,16 @@
 <header><div class="wrap">
   <a class="logo" href="#home" id="logo"><span class="logo-in"><b><svg class="i"><use href="#i-book"/></svg></b>Bukway</span><span class="mascot" aria-hidden="true"><svg viewBox="0 0 64 64" width="44" height="44"><g class="m-body"><ellipse cx="32" cy="61" rx="14" ry="2.5" fill="#000" opacity=".12"/><rect x="24" y="50" width="6" height="10" rx="3" fill="#2f3a56" class="m-legl"/><rect x="34" y="50" width="6" height="10" rx="3" fill="#2f3a56" class="m-legr"/><path d="M18 52c0-10 6-16 14-16s14 6 14 16z" fill="var(--y)"/><circle cx="32" cy="23" r="14" fill="#f6c99a"/><path d="M18 21c0-9 6-14 14-14s14 5 14 14c-4-4-8-6-14-6s-10 2-14 6z" fill="#2b1d14"/><g class="m-eyes"><circle cx="27" cy="23" r="1.8" fill="#2b1d14"/><circle cx="37" cy="23" r="1.8" fill="#2b1d14"/></g><circle cx="23.5" cy="28" r="2.2" fill="#ff8a8a" opacity=".6"/><circle cx="40.5" cy="28" r="2.2" fill="#ff8a8a" opacity=".6"/><path d="M28 29q4 4 8 0" fill="none" stroke="#2b1d14" stroke-width="1.6" stroke-linecap="round"/><g class="m-book"><rect x="21" y="38" width="22" height="15" rx="2" fill="#e4572e"/><rect x="31.3" y="38" width="1.4" height="15" fill="#fff" opacity=".7"/><path d="M24 42h5M24 45h5M35 42h5M35 45h5" stroke="#fff" stroke-width="1.2" opacity=".8"/></g><circle cx="20" cy="45" r="3" fill="#f6c99a"/><circle cx="44" cy="45" r="3" fill="#f6c99a"/></g></svg><span class="m-say">Thank you!<svg viewBox="0 0 24 24" width="13" height="13"><path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z" fill="#e0245e"/></svg></span></span></a>
   <nav class="top-nav" id="topNav">
-    <a href="#home"><svg class="i"><use href="#i-home"/></svg>Home</a>
-    <a href="#buy"><svg class="i"><use href="#i-bag"/></svg>Buy</a>
-    <a href="#sell"><svg class="i"><use href="#i-plus"/></svg>Sell</a>
-    <a href="#helpers"><svg class="i"><use href="#i-heart"/></svg>Seniors</a>
-    <a href="#wishlist"><svg class="i"><use href="#i-bookmark"/></svg>Wishlist<b class="nb hide" data-wcount></b></a>
-    <div class="pmenu"><button class="pbtn" id="pBtn" aria-haspopup="true" aria-expanded="false"><svg class="i"><use href="#i-user"/></svg>Profile<svg class="i dn"><use href="#i-down"/></svg></button>
+    <a href="#home" title="Home"><svg class="i"><use href="#i-home"/></svg><span class="tl">Home</span></a>
+    <a href="#buy" title="Buy"><svg class="i"><use href="#i-bag"/></svg><span class="tl">Buy</span></a>
+    <a href="#sell" title="Sell"><svg class="i"><use href="#i-plus"/></svg><span class="tl">Sell</span></a>
+    <a href="#helpers" title="Seniors"><svg class="i"><use href="#i-heart"/></svg><span class="tl">Seniors</span></a>
+    <a href="#wishlist" title="Wishlist"><svg class="i"><use href="#i-bookmark"/></svg><span class="tl">Wishlist</span><b class="nb hide" data-wcount></b></a>
+    <div class="pmenu"><button class="pbtn" id="pBtn" aria-haspopup="true" aria-expanded="false"><svg class="i"><use href="#i-user"/></svg><span class="tl">Profile</span><svg class="i dn"><use href="#i-down"/></svg></button>
       <div class="pdrop" id="pDrop" role="menu"></div></div>
   </nav>
   <button class="loc" id="locBtn" aria-label="Change location or school"><svg class="i"><use href="#i-pin"/></svg><div><span id="locName"></span><small id="locSch"></small></div></button>
+  <button class="tbtn bellb" id="bellBtn" aria-label="Alerts"><svg class="i"><use href="#i-bell"/></svg><b class="nb hide" id="bellN"></b></button>
   <button class="tbtn" id="themeBtn" aria-label="Switch dark or light mode"><svg class="i"><use href="#i-moon"/></svg></button>
 </div></header>
 <nav class="tabbar" id="tabbar" aria-label="Main">
@@ -111,7 +119,7 @@
       <button class="hpill" id="heroPill"><svg class="i"><use href="#i-pin"/></svg><span id="heroPillT"></span></button>
       <h1 id="heroT">School books from seniors near you</h1>
       <p id="heroP">Buy at half price, sell to juniors, or get books free.</p>
-      <div class="searchbox" data-box="home"><label><svg class="i"><use href="#i-search"/></svg><input type="search" placeholder="Search class, board or book name" aria-label="Search books" autocomplete="off"><button class="sbtn" type="button" aria-label="Search"><svg class="i"><use href="#i-search"/></svg><span>Search</span></button></label><div class="drop"></div></div>
+      <div class="searchbox" data-box="home"><label><span class="sic"><svg class="i"><use href="#i-search"/></svg></span><input type="search" placeholder="Search class, board or book name" aria-label="Search books" autocomplete="off" enterkeyhint="search"><button class="sclr" type="button" aria-label="Clear search"><svg class="i"><use href="#i-x"/></svg></button><kbd class="skbd" title="Press / to search">/</kbd><button class="sbtn" type="button" aria-label="Search"><svg class="i"><use href="#i-search"/></svg><span>Search</span></button></label><button class="qfbtn" type="button" aria-expanded="false" aria-label="Quick finder"><svg class="i"><use href="#i-sliders"/></svg><span>Quick finder</span></button><div class="drop"></div></div>
       <div class="hchips" id="heroChips"></div>
       <div class="hstats" id="heroStats"></div>
       <a class="splink hide" id="schLink" href="#home">Visit your school page</a>
@@ -127,7 +135,7 @@
     <a class="tile" href="#buy" data-go="all"><span><svg class="i"><use href="#i-bag"/></svg></span>Buy books</a>
     <a class="tile" href="#sell" style="animation-delay:40ms"><span><svg class="i"><use href="#i-plus"/></svg></span>Sell books</a>
     <a class="tile" href="#helpers" style="animation-delay:80ms"><span><svg class="i"><use href="#i-heart"/></svg></span>Free help</a>
-    <a class="tile" href="#buy" data-go="set" style="animation-delay:120ms"><span><svg class="i"><use href="#i-layers"/></svg></span>Full sets</a>
+    <a class="tile" href="#wanted" style="animation-delay:120ms"><span><svg class="i"><use href="#i-hand"/></svg></span>Wanted</a>
     <a class="tile" href="#buy" data-go="notes" style="animation-delay:160ms"><span><svg class="i"><use href="#i-pen"/></svg></span>Notes</a>
     <a class="tile" href="#buy" data-go="school" style="animation-delay:200ms"><span><svg class="i"><use href="#i-school"/></svg></span>My school</a>
   </div>
@@ -140,6 +148,7 @@
   <div class="hs" id="hsNear"></div>
   <div class="row-h"><h2 id="forClass">For your class</h2><a href="#buy" data-go="myclass">See all</a></div>
   <div class="hs" id="hsClass"></div>
+  <div class="asks" id="askRow"></div>
   <div class="eco" id="ecoScene"></div>
   <div id="mySchoolRows2">
     <div class="row-h"><h2>Seniors helping for free</h2><a href="#helpers">See all</a></div>
@@ -158,7 +167,7 @@
 </section>
 
 <section class="screen" id="s-buy">
-  <div class="searchbox" data-box="buy"><label><svg class="i"><use href="#i-search"/></svg><input type="search" id="q" placeholder="Search class, board or book name" aria-label="Search books" autocomplete="off"><button class="sbtn" type="button" aria-label="Search"><svg class="i"><use href="#i-search"/></svg><span>Search</span></button></label><div class="drop"></div></div>
+  <div class="searchbox" data-box="buy"><label><span class="sic"><svg class="i"><use href="#i-search"/></svg></span><input type="search" id="q" placeholder="Search class, board or book name" aria-label="Search books" autocomplete="off" enterkeyhint="search"><button class="sclr" type="button" aria-label="Clear search"><svg class="i"><use href="#i-x"/></svg></button><kbd class="skbd" title="Press / to search">/</kbd><button class="sbtn" type="button" aria-label="Search"><svg class="i"><use href="#i-search"/></svg><span>Search</span></button></label><button class="qfbtn" type="button" aria-expanded="false" aria-label="Quick finder"><svg class="i"><use href="#i-sliders"/></svg><span>Quick finder</span></button><div class="drop"></div></div>
   <div class="filters">
     <div><label class="f" for="fClass">Class</label><select id="fClass"></select></div>
     <div><label class="f" for="fBoard">Board</label><select id="fBoard"></select></div>
@@ -200,7 +209,7 @@
       <p class="note" style="margin-top:10px">Try ISBN 9788174506368 or 9789386320919.</p>
     </div>
     <form class="form" id="sellForm">
-      <div class="full"><label class="f" for="sIsbn">ISBN (number under the barcode)</label><div class="isbn"><input type="text" id="sIsbn" inputmode="numeric" placeholder="978..."><button type="button" class="btn alt" id="find">Find book</button></div></div>
+      <div class="full"><label class="f" for="sIsbn">ISBN (number under the barcode)</label><div class="isbn"><input type="text" id="sIsbn" inputmode="numeric" placeholder="978..."><button type="button" class="btn" id="scanBtn"><svg class="i"><use href="#i-scan"/></svg>Scan</button><button type="button" class="btn alt" id="find">Find</button></div></div>
       <div class="full"><label class="f" for="sTitle">Book name</label><input type="text" id="sTitle" required placeholder="Mathematics"></div>
       <div><label class="f" for="sPub">Author or publisher</label><input type="text" id="sPub" placeholder="RD Sharma"></div>
       <div><label class="f" for="sSub">Subject</label><input type="text" id="sSub" placeholder="Maths"></div>
@@ -209,7 +218,7 @@
       <div><label class="f" for="sCond">Overall condition</label><select id="sCond"></select></div>
       <div><label class="f" for="sMrp">Printed price (MRP) ₹</label><input type="number" id="sMrp" min="1" placeholder="450" required></div>
       <div class="full"><label class="f" for="sWrite">Any writing inside?</label><select id="sWrite"><option>None</option><option>Some pencil marks</option><option>Pen notes on some pages</option><option>Highlighted throughout</option></select></div>
-      <div class="full"><label class="f" for="sPhoto">Photos (cover, back, inside pages)</label><input type="file" id="sPhoto" accept="image/*" multiple></div>
+      <div class="full"><label class="f" for="sPhoto">Photos of your book (at least 1 required)</label><label class="upl" for="sPhoto"><svg class="i"><use href="#i-plus"/></svg><span><b>Add photos</b><small>Buyers see the real book. Up to 4: cover, back, inside pages</small></span></label><input type="file" id="sPhoto" accept="image/*" multiple class="vh"><div class="phgrid" id="phGrid"></div></div>
       <div class="full"><label class="f" for="sPrice">Your selling price ₹ (you decide)</label><div class="pricebox"><span>₹</span><input type="number" id="sPrice" min="1" inputmode="numeric" placeholder="Set your price"></div></div>
       <div class="full sugp" id="sug"></div>
       <label class="switch full"><input type="checkbox" id="sFree"> Give it away free to a junior</label>
@@ -221,6 +230,11 @@
 
 <section class="screen" id="s-orders"><h2>Track your orders</h2><p class="note" style="margin:-4px 0 14px">See where your books are, and your requests to seniors.</p><div id="orderList"></div></section>
 <section class="screen" id="s-profile"><div id="profBox"></div></section>
+<section class="screen" id="s-wanted">
+  <div class="wt-hd"><div><h2>Wanted books</h2><p class="note">Books juniors near you are looking for. Have one? Help them out.</p></div><button class="btn" id="wantPost"><svg class="i"><use href="#i-plus"/></svg>Post a request</button></div>
+  <div class="toggles"><button class="chip" id="wtNear" aria-pressed="true">Near you</button><button class="chip" id="wtMine" aria-pressed="false">My requests</button></div>
+  <div class="wgrid" id="wantGrid"></div>
+</section>
 <section class="screen" id="s-wishlist"><h2>Your wishlist</h2><p class="note" style="margin:-4px 0 14px">Books you saved. Tap the bookmark on any book to add it here.</p><div class="grid" id="wishGrid"></div></section>
 </main>
 
